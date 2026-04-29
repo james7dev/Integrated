@@ -1,0 +1,53 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`AuthSidePanel matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-1hgsdo0"
+    data-testid="auth-left-panel"
+  >
+    <div
+      class="MuiBox-root css-1yoh2yd"
+    >
+      <div
+        style="opacity: 0; transform: translateY(-30px) scale(0.9);"
+      >
+        <div
+          class="MuiBox-root css-1yjvs5a"
+        >
+          <img
+            alt="Kivu IMS Logo"
+            data-testid="auth-logo"
+            src="test-file-stub"
+            style="width: 100%; max-width: 400px; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));"
+          />
+        </div>
+      </div>
+      <div
+        style="opacity: 0; transform: translateY(20px) scale(0.95);"
+      >
+        <h5
+          class="MuiTypography-root MuiTypography-h5 css-n5hely-MuiTypography-root"
+          data-testid="auth-left-text"
+        >
+          Re-imagining inventory management experience with advance data analytics for optimum performance
+        </h5>
+      </div>
+    </div>
+    <div
+      style="opacity: 0;"
+    >
+      <div
+        class="MuiBox-root css-666687"
+      >
+        <span
+          class="MuiTypography-root MuiTypography-caption css-1fi1ecl-MuiTypography-root"
+          data-testid="auth-left-footer"
+        >
+          © kivunova 2025
+        </span>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

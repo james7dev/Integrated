@@ -1,0 +1,128 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Login handleSubmitOtp triggers updateAuthContextInfo 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-58zuko"
+  >
+    <div
+      class="MuiBox-root css-1u07pgc"
+    >
+      <div
+        data-testid="auth-side-panel"
+      >
+        SidePanel
+      </div>
+    </div>
+    <div
+      data-testid="auth-right-panel"
+    >
+      <div
+        data-testid="otp-verification"
+      >
+        OTP
+        <button>
+          back
+        </button>
+        <button
+          data-testid="submitOtp"
+        >
+          submit otp
+        </button>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`Login renders LoginChangePassword for CHANGE_PASSWORD_REQUIRED 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-58zuko"
+  >
+    <div
+      class="MuiBox-root css-1u07pgc"
+    >
+      <div
+        data-testid="auth-side-panel"
+      >
+        SidePanel
+      </div>
+    </div>
+    <div
+      data-testid="auth-right-panel"
+    >
+      <div
+        data-testid="change-password"
+      >
+        Change Password
+        <button>
+          done
+        </button>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`Login renders LoginForm when UNAUTHENTICATED 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-58zuko"
+  >
+    <div
+      class="MuiBox-root css-1u07pgc"
+    >
+      <div
+        data-testid="auth-side-panel"
+      >
+        SidePanel
+      </div>
+    </div>
+    <div
+      data-testid="auth-right-panel"
+    >
+      <div
+        data-testid="login-form"
+      >
+        Login Form
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`Login renders OTP when VERIFY_EMAIL_REQUIRED + loginInfo exists 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-58zuko"
+  >
+    <div
+      class="MuiBox-root css-1u07pgc"
+    >
+      <div
+        data-testid="auth-side-panel"
+      >
+        SidePanel
+      </div>
+    </div>
+    <div
+      data-testid="auth-right-panel"
+    >
+      <div
+        data-testid="otp-verification"
+      >
+        OTP
+        <button>
+          back
+        </button>
+        <button
+          data-testid="submitOtp"
+        >
+          submit otp
+        </button>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

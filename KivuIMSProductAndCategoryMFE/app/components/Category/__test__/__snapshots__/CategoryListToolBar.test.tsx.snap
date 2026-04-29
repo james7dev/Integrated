@@ -1,0 +1,53 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`CategoryListToolbar renders correctly and matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    animate="[object Object]"
+    class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 css-sp8h51-MuiPaper-root"
+    initial="[object Object]"
+    style="--Paper-shadow: none;"
+    transition="[object Object]"
+  >
+    <div
+      class="MuiBox-root css-a8hk6f"
+    >
+      <div
+        class="MuiBox-root css-120nera"
+      >
+        <div
+          class="MuiBox-root css-sm311t"
+        >
+          <svg
+            aria-hidden="true"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1d3qxi6-MuiSvgIcon-root"
+            data-testid="CategoryOutlinedIcon"
+            focusable="false"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="m12 2-5.5 9h11zm0 3.84L13.93 9h-3.87zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5m0 7c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5M3 21.5h8v-8H3zm2-6h4v4H5z"
+            />
+          </svg>
+        </div>
+        <h5
+          class="MuiTypography-root MuiTypography-h5 css-1pj3stu-MuiTypography-root"
+        >
+          Category list
+        </h5>
+      </div>
+      <div
+        class="MuiBox-root css-zxdnfo"
+      >
+        <button
+          class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary css-1o1hnt2-MuiButtonBase-root-MuiButton-root"
+          tabindex="0"
+          type="button"
+        >
+          Add New Category
+        </button>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

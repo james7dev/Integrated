@@ -1,0 +1,42 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`NoProductItemDetailFound renders correctly 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-1wess4k"
+  >
+    <h5
+      class="MuiTypography-root MuiTypography-h5 css-rd5n16-MuiTypography-root"
+    >
+      Product Item not found
+    </h5>
+    <p
+      class="MuiTypography-root MuiTypography-body1 css-86dl4s-MuiTypography-root"
+    >
+      The product item you're looking for doesn't exist or has been removed.
+    </p>
+    <button
+      class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary css-74d805-MuiButtonBase-root-MuiButton-root"
+      tabindex="0"
+      type="button"
+    >
+      <span
+        class="MuiButton-icon MuiButton-startIcon MuiButton-iconSizeMedium css-1sh91j5-MuiButton-startIcon"
+      >
+        <svg
+          aria-hidden="true"
+          class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"
+          data-testid="ArrowBackOutlinedIcon"
+          focusable="false"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"
+          />
+        </svg>
+      </span>
+      Go Back
+    </button>
+  </div>
+</DocumentFragment>
+`;

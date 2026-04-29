@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "lib": ["DOM.Iterable", "DOM", "ES2022"],
+    "noImplicitAny": false,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["jest", "@testing-library/jest-dom"],
+    "typeRoots": ["node_modules/@types", "./app/@types"]
+  },
+  "include": ["app", "app/@types"]
+}

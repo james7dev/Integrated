@@ -1,0 +1,52 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`NoProductListFound matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-174uvme"
+    style="opacity: 0; transform: scale(0.97);"
+  >
+    <div
+      class="MuiBox-root css-1ewwypi"
+      style="opacity: 0; transform: translateY(12px);"
+    >
+      <svg
+        aria-hidden="true"
+        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-n51g7y-MuiSvgIcon-root"
+        data-testid="Inventory2OutlinedIcon"
+        focusable="false"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2m-1 18H5V9h14zm1-13H4V4h16z"
+        />
+        <path
+          d="M9 12h6v2H9z"
+        />
+      </svg>
+    </div>
+    <div
+      class="MuiTypography-root MuiTypography-h5 css-11dgeuh-MuiTypography-root"
+      style="opacity: 0; transform: translateY(8px);"
+    >
+      No products found
+    </div>
+    <div
+      class="MuiTypography-root MuiTypography-body1 css-86dl4s-MuiTypography-root"
+      style="opacity: 0; transform: translateY(8px);"
+    >
+      It looks like there are no products in your inventory yet.
+      <br />
+      Click below to add your first product.
+    </div>
+    <button
+      class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge MuiButton-containedSizeLarge MuiButton-colorPrimary MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeLarge MuiButton-containedSizeLarge MuiButton-colorPrimary css-1nkonak-MuiButtonBase-root-MuiButton-root"
+      data-testid="add-product-btn"
+      role="button"
+      tabindex="0"
+    >
+      Add New Product
+    </button>
+  </div>
+</DocumentFragment>
+`;

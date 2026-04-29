@@ -1,0 +1,66 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`AuthSidePanel matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-8v4hgc"
+    data-testid="auth-left-panel"
+  >
+    <div
+      class="MuiBox-root css-otoipi"
+    />
+    <div
+      class="MuiBox-root css-3wu7m5"
+    />
+    <div
+      class="MuiBox-root css-1gj2vl5"
+    >
+      <div
+        style="opacity: 0; transform: translateY(24px);"
+      >
+        <div
+          class="MuiBox-root css-1yjvs5a"
+        >
+          <img
+            alt="Kivu IMS Logo"
+            data-testid="auth-logo"
+            src="test-file-stub"
+            style="width: 100%; max-width: 400px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.2));"
+          />
+        </div>
+      </div>
+      <div
+        style="opacity: 0; transform: translateY(20px) scale(0.96);"
+      >
+        <h5
+          class="MuiTypography-root MuiTypography-h5 css-1qh84mn-MuiTypography-root"
+          data-testid="auth-left-text"
+        >
+          Re-imagining inventory management experience with advance data analytics for optimum performance
+        </h5>
+      </div>
+      <button
+        class="MuiTypography-root MuiTypography-body1 css-hj47sl-MuiTypography-root"
+        data-testid="auth-download-apps-link"
+        type="button"
+      >
+        Download apps for Windows, Mac, iPhone & Android
+      </button>
+    </div>
+    <div
+      style="position: relative; z-index: 1; opacity: 0;"
+    >
+      <div
+        class="MuiBox-root css-666687"
+      >
+        <span
+          class="MuiTypography-root MuiTypography-caption css-a8uzq8-MuiTypography-root"
+          data-testid="auth-left-footer"
+        >
+          © kivunova 2025
+        </span>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

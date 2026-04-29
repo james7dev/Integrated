@@ -1,0 +1,204 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Registration (unit) renders initial step with Admin form 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-58zuko"
+  >
+    <div
+      class="MuiBox-root css-1u07pgc"
+    >
+      <div
+        data-testid="mock-auth-side-panel"
+      />
+    </div>
+    <div
+      data-testid="mock-auth-right-panel"
+    >
+      <div
+        class="MuiBox-root css-5uulzn"
+        style="opacity: 0; transform: translateY(24px);"
+      >
+        <div
+          class="MuiBox-root css-qpz4op"
+        >
+          <div
+            style="opacity: 0; transform: translateY(12px);"
+          >
+            <h5
+              class="MuiTypography-root MuiTypography-h5 css-xxp94x-MuiTypography-root"
+            >
+              Register
+            </h5>
+          </div>
+          <div
+            class="MuiStepper-root MuiStepper-horizontal css-1pfea86-MuiStepper-root"
+          >
+            <div
+              class="MuiStep-root MuiStep-horizontal css-mlh15c-MuiStep-root"
+            >
+              <span
+                class="MuiStepLabel-root MuiStepLabel-horizontal css-3yr9gi-MuiStepLabel-root"
+              >
+                <span
+                  class="MuiStepLabel-iconContainer Mui-active css-1b2ju2j-MuiStepLabel-iconContainer"
+                >
+                  <div
+                    data-testid="step-icon-0"
+                  />
+                </span>
+                <span
+                  class="MuiStepLabel-labelContainer css-p8xe3-MuiStepLabel-labelContainer"
+                >
+                  <span
+                    class="MuiStepLabel-label Mui-active css-12eb3rq-MuiStepLabel-label"
+                  >
+                    <p
+                      class="MuiTypography-root MuiTypography-body2 css-1c84ubk-MuiTypography-root"
+                    >
+                      Personal Info
+                    </p>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <div
+              class="MuiStepConnector-root MuiStepConnector-horizontal Mui-disabled css-9ydz1a-MuiStepConnector-root"
+            >
+              <span
+                class="MuiStepConnector-line MuiStepConnector-lineHorizontal css-14ncu80-MuiStepConnector-line"
+              />
+            </div>
+            <div
+              class="MuiStep-root MuiStep-horizontal css-mlh15c-MuiStep-root"
+            >
+              <span
+                class="MuiStepLabel-root MuiStepLabel-horizontal Mui-disabled css-3yr9gi-MuiStepLabel-root"
+              >
+                <span
+                  class="MuiStepLabel-iconContainer Mui-disabled css-1b2ju2j-MuiStepLabel-iconContainer"
+                >
+                  <div
+                    data-testid="step-icon-1"
+                  />
+                </span>
+                <span
+                  class="MuiStepLabel-labelContainer css-p8xe3-MuiStepLabel-labelContainer"
+                >
+                  <span
+                    class="MuiStepLabel-label Mui-disabled css-12eb3rq-MuiStepLabel-label"
+                  >
+                    <p
+                      class="MuiTypography-root MuiTypography-body2 css-1aylumx-MuiTypography-root"
+                    >
+                      Company Info
+                    </p>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <div
+              class="MuiStepConnector-root MuiStepConnector-horizontal Mui-disabled css-9ydz1a-MuiStepConnector-root"
+            >
+              <span
+                class="MuiStepConnector-line MuiStepConnector-lineHorizontal css-14ncu80-MuiStepConnector-line"
+              />
+            </div>
+            <div
+              class="MuiStep-root MuiStep-horizontal css-mlh15c-MuiStep-root"
+            >
+              <span
+                class="MuiStepLabel-root MuiStepLabel-horizontal Mui-disabled css-3yr9gi-MuiStepLabel-root"
+              >
+                <span
+                  class="MuiStepLabel-iconContainer Mui-disabled css-1b2ju2j-MuiStepLabel-iconContainer"
+                >
+                  <div
+                    data-testid="step-icon-2"
+                  />
+                </span>
+                <span
+                  class="MuiStepLabel-labelContainer css-p8xe3-MuiStepLabel-labelContainer"
+                >
+                  <span
+                    class="MuiStepLabel-label Mui-disabled css-12eb3rq-MuiStepLabel-label"
+                  >
+                    <p
+                      class="MuiTypography-root MuiTypography-body2 css-1aylumx-MuiTypography-root"
+                    >
+                      Review & Submit
+                    </p>
+                  </span>
+                </span>
+              </span>
+            </div>
+          </div>
+          <div
+            class="MuiBox-root css-rdpezm"
+          >
+            <form
+              data-testid="registration-form"
+            >
+              <p
+                class="MuiTypography-root MuiTypography-body2 css-1uhc36a-MuiTypography-root"
+              >
+                Tell us about yourself to personalize your experience.
+              </p>
+              <div
+                data-testid="mock-admin-info-form"
+              />
+              <div
+                class="MuiBox-root css-1e8gln"
+              >
+                <div
+                  class="MuiBox-root css-0"
+                />
+                <div
+                  style="display: inline-block;"
+                  tabindex="0"
+                >
+                  <button
+                    class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary css-epjraf-MuiButtonBase-root-MuiButton-root"
+                    data-testid="registration-next"
+                    tabindex="0"
+                    type="button"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+              <div
+                class="MuiBox-root css-vjezy4"
+              >
+                <p
+                  class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+                  data-testid="login-signup-text"
+                >
+                  Already have an account? 
+                  <button
+                    class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineHover MuiLink-button css-oev1dk-MuiTypography-root-MuiLink-root"
+                    data-testid="registration-to-login"
+                    type="button"
+                  >
+                    Login
+                  </button>
+                </p>
+              </div>
+            </form>
+          </div>
+          <div
+            class="MuiBox-root css-1ohifho"
+          >
+            <span
+              class="MuiTypography-root MuiTypography-caption css-1fi1ecl-MuiTypography-root"
+              data-testid="login-left-footer"
+            >
+              © kivunova 2025
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

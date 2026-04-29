@@ -1,0 +1,63 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ProductItemRow renders product item row correctly 1`] = `
+<DocumentFragment>
+  <table>
+    <tbody>
+      <tr
+        class="MuiTableRow-root MuiTableRow-hover css-1e3vxc5-MuiTableRow-root"
+      >
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-16vjftm-MuiTableCell-root"
+        >
+          ITEM-001
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-16vjftm-MuiTableCell-root"
+        >
+          LOT-2024-111
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-16vjftm-MuiTableCell-root"
+        >
+          IN_STOCK
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-141kssz-MuiTableCell-root"
+        >
+          <div
+            class="MuiBox-root css-gmuwbf"
+          >
+            <div
+              data-testid="qr-code"
+            >
+              ITEM-001
+            </div>
+          </div>
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-alignCenter MuiTableCell-sizeMedium css-1ardefy-MuiTableCell-root"
+        >
+          <button
+            class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeSmall css-1h7h6ub-MuiButtonBase-root-MuiIconButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"
+              data-testid="MoreVertIcon"
+              focusable="false"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
+              />
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</DocumentFragment>
+`;

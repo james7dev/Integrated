@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`AppShell Component matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiBox-root css-7gl7wo"
+  >
+    <div
+      data-testid="sidebar"
+    >
+      Sidebar
+    </div>
+    <div
+      class="MuiBox-root css-14mghsg"
+    >
+      <div
+        data-testid="topbar"
+      >
+        Topbar
+      </div>
+      <main
+        class="MuiBox-root css-19xsmmv"
+      >
+        <div
+          style="height: 100%; min-height: 0; opacity: 0; transform: translateY(8px);"
+        />
+      </main>
+    </div>
+  </div>
+</DocumentFragment>
+`;

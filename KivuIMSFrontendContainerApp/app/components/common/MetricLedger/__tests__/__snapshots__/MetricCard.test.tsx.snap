@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`MetricCard matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    style="height: 100%; opacity: 0; transform: translateY(12px);"
+  >
+    <div
+      class="MuiBox-root css-12cds28"
+    >
+      <p
+        class="MuiTypography-root MuiTypography-body2 css-zf6ozy-MuiTypography-root"
+      >
+        Net Revenue
+      </p>
+      <div
+        class="MuiBox-root css-fy7krt"
+      >
+        <span
+          aria-label=""
+          class="MuiTypography-root MuiTypography-h3 css-10xvko8-MuiTypography-root"
+          data-mui-internal-clone-element="true"
+        >
+          $152K
+        </span>
+        <div
+          class="MuiBox-root css-dz9txx"
+        >
+          <div
+            data-testid="sparkline-chart"
+          />
+        </div>
+      </div>
+      <div
+        class="MuiBox-root css-ja67gf"
+      >
+        <span
+          class="MuiTypography-root MuiTypography-caption css-1sg8lft-MuiTypography-root"
+        >
+          ↑ 12.4%
+        </span>
+        <span
+          class="MuiTypography-root MuiTypography-caption css-1omks2k-MuiTypography-root"
+        >
+          vs last month
+        </span>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

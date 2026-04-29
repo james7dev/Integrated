@@ -1,0 +1,134 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`CategoryRow renders correctly and matches snapshot 1`] = `
+<DocumentFragment>
+  <table>
+    <tbody>
+      <tr
+        class="MuiTableRow-root MuiTableRow-hover css-14ik1vs-MuiTableRow-root"
+      >
+        <td
+          class="MuiTableCell-root MuiTableCell-paddingCheckbox MuiTableCell-sizeMedium css-1qyo561-MuiTableCell-root"
+        />
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-141kssz-MuiTableCell-root"
+        >
+          <div
+            class="MuiBox-root css-14ltvab"
+          >
+            <button
+              aria-label="Expand category"
+              class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeSmall css-1fuprci-MuiButtonBase-root-MuiIconButton-root"
+              tabindex="0"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"
+                data-testid="KeyboardArrowRightIcon"
+                focusable="false"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"
+                />
+              </svg>
+            </button>
+            <div
+              class="MuiBox-root css-1g4jukr"
+            >
+              <svg
+                aria-hidden="true"
+                class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"
+                data-testid="FolderIcon"
+                focusable="false"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"
+                />
+              </svg>
+            </div>
+            <div
+              class="MuiBox-root css-1rr4qq7"
+            >
+              <div
+                class="MuiBox-root css-1qocved"
+              >
+                <p
+                  class="MuiTypography-root MuiTypography-body1 css-1hzj7xd-MuiTypography-root"
+                >
+                  Electronics
+                </p>
+              </div>
+              <p
+                class="MuiTypography-root MuiTypography-body2 css-t41p71-MuiTypography-root"
+              >
+                Electronics
+              </p>
+            </div>
+          </div>
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-141kssz-MuiTableCell-root"
+        >
+          <div
+            class="MuiBox-root css-axw7ok"
+          >
+            <p
+              class="MuiTypography-root MuiTypography-body2 css-1n8v0zg-MuiTypography-root"
+            >
+              0
+            </p>
+          </div>
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-141kssz-MuiTableCell-root"
+        >
+          <div
+            class="MuiChip-root MuiChip-filled MuiChip-sizeSmall MuiChip-colorSuccess MuiChip-filledSuccess css-14pkdky-MuiChip-root"
+          >
+            <span
+              class="MuiChip-label MuiChip-labelSmall css-eccknh-MuiChip-label"
+            >
+              Active
+            </span>
+          </div>
+        </td>
+        <td
+          class="MuiTableCell-root MuiTableCell-alignCenter MuiTableCell-sizeMedium css-9fhal0-MuiTableCell-root"
+        >
+          <button
+            aria-haspopup="true"
+            aria-label="Category actions"
+            class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeSmall css-x3vvry-MuiButtonBase-root-MuiIconButton-root"
+            data-mui-internal-clone-element="true"
+            tabindex="0"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"
+              data-testid="MoreVertIcon"
+              focusable="false"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
+              />
+            </svg>
+          </button>
+        </td>
+      </tr>
+      <tr
+        class="MuiTableRow-root css-1xtozoh-MuiTableRow-root"
+      >
+        <td
+          class="MuiTableCell-root MuiTableCell-sizeMedium css-1v91k29-MuiTableCell-root"
+          colspan="5"
+        />
+      </tr>
+    </tbody>
+  </table>
+</DocumentFragment>
+`;

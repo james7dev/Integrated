@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+html,
+body {
+  @apply bg-white;
+  background-color: white;
+  margin: 0;
+}
+
+html {
+  scrollbar-width: thin; /* for Firefox */
+  scrollbar-color: #888 #f1f1f1;
+  overflow-x: hidden;
+}
+
+/* WebKit-specific rules */
+::-webkit-scrollbar {
+  width: 3px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #555;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #e0e0e0;
+}
+
+/* Shared button styles */
+.brand-button {
+  background-color: #007bff !important;
+  color: #fff !important;
+}
+
+.brand-button:hover {
+  background-color: #0056b3 !important;
+}
+
+.brand-button:disabled {
+  background-color: #ccc !important;
+  color: #666 !important;
+}
+
+.modal-styles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.24);
+  width: 100%;
+  max-width: 600px;
+  padding: 32px;
+  max-height: 90vh;
+  overflow-y: auto;
+}

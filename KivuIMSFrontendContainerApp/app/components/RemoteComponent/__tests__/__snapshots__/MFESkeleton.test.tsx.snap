@@ -1,0 +1,55 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`MFESkeleton Component matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    aria-busy="true"
+    aria-label="Loading content"
+    data-testid="mfe-skeleton"
+    role="progressbar"
+    style="min-height: 100vh; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding-left: 24px; padding-right: 24px; box-sizing: border-box; opacity: 0;"
+  >
+    <div
+      style="opacity: 0; transform: translateY(14px);"
+    >
+      <span
+        class="MuiCircularProgress-root MuiCircularProgress-indeterminate MuiCircularProgress-colorPrimary css-1verj51-MuiCircularProgress-root"
+        role="progressbar"
+        style="width: 52px; height: 52px;"
+      >
+        <svg
+          class="MuiCircularProgress-svg css-54pwck-MuiCircularProgress-svg"
+          viewBox="22 22 44 44"
+        >
+          <circle
+            class="MuiCircularProgress-circle MuiCircularProgress-circleIndeterminate css-19t5dcl-MuiCircularProgress-circle"
+            cx="44"
+            cy="44"
+            fill="none"
+            r="20.2"
+            stroke-width="3.6"
+          />
+        </svg>
+      </span>
+    </div>
+    <div
+      style="text-align: center; opacity: 0; transform: translateY(14px);"
+    >
+      <h5
+        class="MuiTypography-root MuiTypography-h5 css-1du9m0s-MuiTypography-root"
+      >
+        Hang tight
+      </h5>
+    </div>
+    <div
+      style="text-align: center; max-width: 280px; opacity: 0; transform: translateY(14px);"
+    >
+      <p
+        class="MuiTypography-root MuiTypography-body2 css-2jehje-MuiTypography-root"
+      >
+        We're loading your experience…
+      </p>
+    </div>
+  </div>
+</DocumentFragment>
+`;

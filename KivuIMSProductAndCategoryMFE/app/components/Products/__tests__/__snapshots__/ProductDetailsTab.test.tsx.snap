@@ -1,0 +1,257 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ProductDetailsTab renders product details correctly 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 css-1smfz9p-MuiPaper-root"
+    style="--Paper-shadow: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);"
+  >
+    <div
+      class="MuiGrid-root MuiGrid-container MuiGrid-direction-xs-row css-d64g0g-MuiGrid-root"
+    >
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Product ID:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            PROD-001
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Name:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            BoomHigh Vape Cartridge
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Selling Mode:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            Single Item
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Unit:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            Unit
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Active:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            Yes
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Category:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            Vapes
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Purchase Price:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            $15.00
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Min Sales Price:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            $20.50
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Description:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            Test product description
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1pe3izo-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Created At:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            1/15/2024, 10:30:00 AM
+          </p>
+        </div>
+      </div>
+      <div
+        class="MuiGrid-root MuiGrid-direction-xs-row css-1f1kwvl-MuiGrid-root"
+      >
+        <div
+          class="MuiBox-root css-1ec0u4x"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-1ocvrzd-MuiTypography-root"
+          >
+            Updated At:
+          </p>
+        </div>
+        <div
+          class="MuiBox-root css-13wdyz1"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body2 css-7ctihp-MuiTypography-root"
+          >
+            1/20/2024, 3:45:00 PM
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

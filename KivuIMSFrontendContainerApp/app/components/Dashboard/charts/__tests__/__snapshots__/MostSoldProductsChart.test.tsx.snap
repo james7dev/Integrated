@@ -1,0 +1,340 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`MostSoldProductsChart matches snapshot - empty  1`] = `
+<DocumentFragment>
+  <div
+    class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 MuiAccordion-root MuiAccordion-rounded Mui-expanded MuiAccordion-gutters css-1a1iu8h-MuiPaper-root-MuiAccordion-root"
+    style="--Paper-shadow: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);"
+  >
+    <h3
+      class="MuiAccordion-heading css-cy7rkm-MuiAccordion-heading"
+    >
+      <button
+        aria-expanded="true"
+        class="MuiButtonBase-root MuiAccordionSummary-root Mui-expanded MuiAccordionSummary-gutters css-10nzs31-MuiButtonBase-root-MuiAccordionSummary-root"
+        tabindex="0"
+        type="button"
+      >
+        <span
+          class="MuiAccordionSummary-content Mui-expanded MuiAccordionSummary-contentGutters css-yfrx4k-MuiAccordionSummary-content"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body1 css-izap9d-MuiTypography-root"
+          >
+            Most sold products
+          </p>
+        </span>
+        <span
+          class="MuiAccordionSummary-expandIconWrapper Mui-expanded css-1wqf3nl-MuiAccordionSummary-expandIconWrapper"
+        >
+          <svg
+            aria-hidden="true"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"
+            data-testid="ExpandMoreIcon"
+            focusable="false"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+            />
+          </svg>
+        </span>
+      </button>
+    </h3>
+    <div
+      class="MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"
+      style="min-height: 0px;"
+    >
+      <div
+        class="MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"
+      >
+        <div
+          class="MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"
+        >
+          <div
+            class="MuiAccordion-region css-at4ued-MuiAccordion-region"
+            role="region"
+          >
+            <div
+              class="MuiAccordionDetails-root css-1lj39kh-MuiAccordionDetails-root"
+            >
+              <p
+                class="MuiTypography-root MuiTypography-body2 css-iicbr1-MuiTypography-root"
+              >
+                No product sales data for this period.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`MostSoldProductsChart matches snapshot 1`] = `
+<DocumentFragment>
+  <div
+    class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 MuiAccordion-root MuiAccordion-rounded Mui-expanded MuiAccordion-gutters css-1a1iu8h-MuiPaper-root-MuiAccordion-root"
+    style="--Paper-shadow: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);"
+  >
+    <h3
+      class="MuiAccordion-heading css-cy7rkm-MuiAccordion-heading"
+    >
+      <button
+        aria-expanded="true"
+        class="MuiButtonBase-root MuiAccordionSummary-root Mui-expanded MuiAccordionSummary-gutters css-10nzs31-MuiButtonBase-root-MuiAccordionSummary-root"
+        tabindex="0"
+        type="button"
+      >
+        <span
+          class="MuiAccordionSummary-content Mui-expanded MuiAccordionSummary-contentGutters css-yfrx4k-MuiAccordionSummary-content"
+        >
+          <p
+            class="MuiTypography-root MuiTypography-body1 css-izap9d-MuiTypography-root"
+          >
+            Most sold products
+          </p>
+        </span>
+        <span
+          class="MuiAccordionSummary-expandIconWrapper Mui-expanded css-1wqf3nl-MuiAccordionSummary-expandIconWrapper"
+        >
+          <svg
+            aria-hidden="true"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"
+            data-testid="ExpandMoreIcon"
+            focusable="false"
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+            />
+          </svg>
+        </span>
+      </button>
+    </h3>
+    <div
+      class="MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"
+      style="min-height: 0px;"
+    >
+      <div
+        class="MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"
+      >
+        <div
+          class="MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"
+        >
+          <div
+            class="MuiAccordion-region css-at4ued-MuiAccordion-region"
+            role="region"
+          >
+            <div
+              class="MuiAccordionDetails-root css-1lj39kh-MuiAccordionDetails-root"
+            >
+              <div
+                class="MuiBox-root css-1ugxv8g"
+              >
+                <div
+                  class="css-1grbvjo-MuiChartsWrapper-root"
+                >
+                  <ul
+                    class="MuiChartsLegend-root MuiChartsLegend-horizontal css-6qmeuq-MuiChartsLegend-root"
+                  >
+                    <li
+                      class="MuiChartsLegend-item"
+                      data-index="0"
+                      data-series="auto-generated-id-0"
+                    >
+                      <div
+                        class="MuiChartsLegend-series"
+                      >
+                        <div
+                          aria-hidden="true"
+                          class="MuiChartsLabelMark-root MuiChartsLabelMark-circle MuiChartsLegend-mark css-1jbxaz3-MuiChartsLabelMark-root"
+                        >
+                          <div
+                            class="MuiChartsLabelMark-mask"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                class="MuiChartsLabelMark-fill"
+                                cx="12"
+                                cy="12"
+                                fill="#4254FB"
+                                r="12"
+                              />
+                            </svg>
+                          </div>
+                        </div>
+                        <span
+                          class="MuiChartsLabel-root MuiChartsLegend-label"
+                        >
+                          Laptop
+                        </span>
+                      </div>
+                    </li>
+                    <li
+                      class="MuiChartsLegend-item"
+                      data-index="1"
+                      data-series="auto-generated-id-0"
+                    >
+                      <div
+                        class="MuiChartsLegend-series"
+                      >
+                        <div
+                          aria-hidden="true"
+                          class="MuiChartsLabelMark-root MuiChartsLabelMark-circle MuiChartsLegend-mark css-1jbxaz3-MuiChartsLabelMark-root"
+                        >
+                          <div
+                            class="MuiChartsLabelMark-mask"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                class="MuiChartsLabelMark-fill"
+                                cx="12"
+                                cy="12"
+                                fill="#FFB422"
+                                r="12"
+                              />
+                            </svg>
+                          </div>
+                        </div>
+                        <span
+                          class="MuiChartsLabel-root MuiChartsLegend-label"
+                        >
+                          Shoes
+                        </span>
+                      </div>
+                    </li>
+                    <li
+                      class="MuiChartsLegend-item"
+                      data-index="2"
+                      data-series="auto-generated-id-0"
+                    >
+                      <div
+                        class="MuiChartsLegend-series"
+                      >
+                        <div
+                          aria-hidden="true"
+                          class="MuiChartsLabelMark-root MuiChartsLabelMark-circle MuiChartsLegend-mark css-1jbxaz3-MuiChartsLabelMark-root"
+                        >
+                          <div
+                            class="MuiChartsLabelMark-mask"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                class="MuiChartsLabelMark-fill"
+                                cx="12"
+                                cy="12"
+                                fill="#FA4F58"
+                                r="12"
+                              />
+                            </svg>
+                          </div>
+                        </div>
+                        <span
+                          class="MuiChartsLabel-root MuiChartsLegend-label"
+                        >
+                          Headphones
+                        </span>
+                      </div>
+                    </li>
+                  </ul>
+                  <svg
+                    class="MuiChartsSurface-root css-1ujbyk0-MuiChartsSurface-root"
+                    viewBox="0 0 100 300"
+                  >
+                    <g>
+                      <g
+                        class="MuiPieChart-series"
+                        data-series="auto-generated-id-0"
+                        transform="translate(50, 150)"
+                      >
+                        <g>
+                          <path
+                            class="MuiPieArc-root MuiPieArc-series-auto-generated-id-0 MuiPieArc-data-index-0 css-xsebbt-MuiPieArc-root"
+                            cursor="unset"
+                            d="M1.761,-47.309A2.5,2.5,0,0,1,4.485,-49.798A50,50,0,0,1,20.493,45.607A2.5,2.5,0,0,1,17.106,44.143L17.106,44.143A2.5,2.5,0,0,1,18.444,41.047A45,45,0,0,0,4.037,-44.819A2.5,2.5,0,0,1,1.761,-47.309Z"
+                            fill="#4254FB"
+                            filter="none"
+                            opacity="1"
+                            stroke="#fff"
+                            stroke-linejoin="round"
+                            stroke-width="1"
+                            visibility="visible"
+                          />
+                          <path
+                            class="MuiPieArc-root MuiPieArc-series-auto-generated-id-0 MuiPieArc-data-index-1 css-xsebbt-MuiPieArc-root"
+                            cursor="unset"
+                            d="M13.777,45.292A2.5,2.5,0,0,1,12.014,48.535A50,50,0,0,1,-49.735,5.137A2.5,2.5,0,0,1,-47.281,2.38L-47.281,2.38A2.5,2.5,0,0,1,-44.762,4.623A45,45,0,0,0,10.813,43.682A2.5,2.5,0,0,1,13.777,45.292Z"
+                            fill="#FFB422"
+                            filter="none"
+                            opacity="1"
+                            stroke="#fff"
+                            stroke-linejoin="round"
+                            stroke-width="1"
+                            visibility="visible"
+                          />
+                          <path
+                            class="MuiPieArc-root MuiPieArc-series-auto-generated-id-0 MuiPieArc-data-index-2 css-xsebbt-MuiPieArc-root"
+                            cursor="unset"
+                            d="M-47.328,-1.141A2.5,2.5,0,0,1,-49.853,-3.833A50,50,0,0,1,-4.485,-49.798A2.5,2.5,0,0,1,-1.761,-47.309L-1.761,-47.309A2.5,2.5,0,0,1,-4.037,-44.819A45,45,0,0,0,-44.868,-3.45A2.5,2.5,0,0,1,-47.328,-1.141Z"
+                            fill="#FA4F58"
+                            filter="none"
+                            opacity="1"
+                            stroke="#fff"
+                            stroke-linejoin="round"
+                            stroke-width="1"
+                            visibility="visible"
+                          />
+                        </g>
+                      </g>
+                      <g
+                        class="MuiPieChart-seriesLabels"
+                        data-series="auto-generated-id-0"
+                        transform="translate(50, 150)"
+                      >
+                        <g>
+                          <text
+                            class="MuiPieArcLabel-root MuiPieArcLabel-series-auto-generated-id-0 css-17s0132-MuiPieArcLabel-root"
+                            opacity="1"
+                            x="46.84514087230224"
+                            y="-7.860202074638927"
+                          >
+                            45
+                          </text>
+                          <text
+                            class="MuiPieArcLabel-root MuiPieArcLabel-series-auto-generated-id-0 css-17s0132-MuiPieArcLabel-root"
+                            opacity="1"
+                            x="-27.31274947205573"
+                            y="38.86211157768861"
+                          >
+                            30
+                          </text>
+                          <text
+                            class="MuiPieArcLabel-root MuiPieArcLabel-series-auto-generated-id-0 css-17s0132-MuiPieArcLabel-root"
+                            opacity="1"
+                            x="-33.80668129237065"
+                            y="-33.367024140550456"
+                          >
+                            25
+                          </text>
+                        </g>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;
