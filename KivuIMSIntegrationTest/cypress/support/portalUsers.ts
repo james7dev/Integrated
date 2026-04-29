@@ -51,16 +51,16 @@ export const PORTAL_USER_NAV: Record<
     orders: true
   },
   analyst: {
-    dashboard: false,
+    dashboard: true,
     finance: true,
     stores: false,
     company: false,
     store: false,
     /** `ProductController` list/detail — ANALYST not allowed. */
-    products: false,
-    categories: false,
+    products: true,
+    categories: true,
     /** Same role set as product catalog / order-reservation controllers. */
-    orders: false
+    orders: true
   },
 };
 
