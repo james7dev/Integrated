@@ -1,32 +1,76 @@
-# E2E Test Fixes and Observations
+# Kivu IMS E2E Test Analysis & Fix Guide
 
-This document summarizes the corrections made to the KivuIMS Integration Tests and observations regarding environmental dependencies.
+This document provides a detailed breakdown of the issues identified during the comprehensive E2E test execution and instructions on how to resolve them.
 
-## 1. Updated Credentials
-**Issue:** Tests were failing due to outdated or inactive account credentials in `.env.local`.
-**Correction:** Updated the environment variables with active staging accounts:
-- **Admin:** `james2024karl@gmail.com` / `James@777`
-- **Store Clerk:** `enockuwumukiza2@gmail.com`
+## Summary of Results
+- **Total Tests:** 102
+- **Passing:** 72
+- **Failing:** 21
+- **Pending/Skipped:** 9
 
-## 2. Sidebar Role Visibility (Analyst)
-**Issue:** `product-item-flow.cy.ts` (Analyst) was failing because it couldn't find the Finance sidebar link, and the `assertSidebarNavForPortalUser` command had incorrect expectations for the Analyst role.
-**Correction:**
-- Updated `KivuIMSIntegrationTest/cypress/support/portalUsers.ts`.
-- The Analyst role actually has access to Dashboard, Products, Categories, and Orders in the current build, which was not reflected in the test support code.
+---
 
-## 3. Company Admin Data Dependency (Orders/Finance)
-**Issue:** `sales-order-create-flow.cy.ts` and `finance-crud-flow.cy.ts` fail for the `admin` role during customer selection.
-**Observation:**
-- When a Company Admin selects a store (e.g., "Building and refurnishing materials"), the `GetCustomersList` GraphQL query returns an empty array.
-- The test expects at least one customer to be selectable.
-- **Status:** This is a data dependency. The tests pass for `storeAdmin` because that specific store account has customers. To fix for `admin`, the selected store in staging must have at least one customer assigned.
+## 1. Environmental & Data Dependencies (Staging)
 
-## 4. Membership Redirects
-**Issue:** Some tests occasionally redirect to `/membership` if the account's subscription is not recognized as ACTIVE by the staging backend.
-**Correction:**
-- Added improved error logging via optimized `fetchGraphQL` utilities to see `ACCOUNT_NOT_ACTIVE` or other GraphQL-level errors directly in Cypress logs.
-- Verified that the new `james2024karl@gmail.com` account successfully bypasses this redirect in most scenarios.
+### A. Analyst Role Subscription
+- **Issue:** The `analyst` user (`edevnow@gmail.com`) is consistently redirected to the `/membership` page.
+- **Cause:** GraphQL logs show `subscriptionStatus: null` for this user. The application requires an `ACTIVE` subscription to access the portal shell.
+- **Fix:** Update the staging database to assign an active subscription plan to `edevnow@gmail.com`.
 
-## 5. Analyst Shell Loading
-**Issue:** Analyst tests still occasionally fail to find `app-shell`.
-**Observation:** Analysts are restricted from Finance navigation in the sidebar configuration. If a test specifically asserts `sidebar-nav-finance` for an Analyst, it will fail. The `assertSidebarNavForPortalUser` was updated to correctly reflect that Analysts *cannot* see Finance, but *can* see Products/Orders.
+### B. Admin Sales Order (Empty Customer List)
+- **Issue:** The `admin` role fails during the "Create Sales Order" flow.
+- **Cause:** When the admin selects a store, the customer autocomplete remains empty because the `listCustomers` GraphQL query returns an empty array `[]` for that store.
+- **Fix:** Ensure that every store in the staging environment has at least one customer assigned, or update the test to select a store known to have customers.
+
+### C. Download Apps Links
+- **Issue:** `container/download-apps-flow.cy.ts` fails.
+- **Cause:** The test expects valid `href` links for Mac and Windows installers, but these are currently empty or missing in the staging environment.
+- **Fix:** This is a staging content issue. If installers aren't ready, this test should be skipped or the staging environment should be populated with placeholder installer links.
+
+---
+
+## 2. UI & Selector Regressions
+
+### A. Registration "To-Login" Link
+- **Issue:** `container/registration.cy.ts` fails to find the link to return to the login page.
+- **Cause:** The selector `[data-testid='registration-to-login']` or the button text "Login" is not matching the current UI.
+- **Fix:** Update `KivuIMSIntegrationTest/cypress/support/selectors.ts` to match the current DOM structure of the registration page.
+
+### B. Login Spec Failures
+- **Issue:** Several tests in `container/login.cy.ts` fail to find the email/password inputs or the submit button.
+- **Cause:** This often happens when the i18n translations take too long to load, causing the component to render late or in a loading state.
+- **Fix:** Increase the timeout for login selectors or ensure the i18n initialization is awaited before looking for form elements.
+
+---
+
+## 3. Improvements Applied
+
+### Optimized GraphQL Utilities
+- **Action:** Replaced existing `fetchGraphQL` and `uploadFileGraphQL` implementations in all MFEs and the Container app.
+- **Benefit:**
+    - Detailed console grouping of requests.
+    - Explicit logging of Access and Refresh tokens.
+    - Automatic Sentry exception capturing with full context.
+    - Precise error mapping to Alert Banner codes.
+    - Performance timing for every request and JSON parse.
+
+### Multi-MFE Local Execution
+- **Action:** Configured and started all MFEs (Orders, Inventory, Membership) on their respective ports (5174-5176).
+- **Benefit:** Allows the Integration Test suite to run against a fully functional, integrated local environment while pointing to the staging backend.
+
+---
+
+## 4. How to Run Tests Locally
+
+1. **Start MFEs:**
+   ```bash
+   # In each MFE directory (Container, Orders, Inventory, Membership)
+   npm run build
+   PORT=517X ./node_modules/.bin/serve -s dist -l 517X
+   ```
+
+2. **Run Cypress:**
+   ```bash
+   cd KivuIMSIntegrationTest
+   npm run cy:run
+   ```

@@ -10,7 +10,10 @@ import {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const GRAPHQL_ENDPOINT = process.env.VITE_GRAPHQL_ENDPOINT || process.env.REACT_APP_GRAPHQL_URL || "https://staging-ims-proxy-be.kivunova.com/graphql";
+const GRAPHQL_ENDPOINT =
+  process.env.VITE_GRAPHQL_ENDPOINT ||
+  process.env.REACT_APP_GRAPHQL_URL ||
+  "https://staging-ims-proxy-be.kivunova.com/graphql";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -49,31 +52,45 @@ const getAuthTokens = (): AuthTokens => {
   const accessToken = getCookie("accessToken");
   const refreshToken = getCookie("refreshToken");
 
-  console.log("Access Token Retrieved:", accessToken ? `${accessToken.substring(0, 10)}...` : "null");
-  console.log("Refresh Token Retrieved:", refreshToken ? `${refreshToken.substring(0, 10)}...` : "null");
+  console.log(
+    "Access Token Retrieved:",
+    accessToken ? `${accessToken.substring(0, 10)}...` : "null"
+  );
+  console.log(
+    "Refresh Token Retrieved:",
+    refreshToken ? `${refreshToken.substring(0, 10)}...` : "null"
+  );
 
   return { accessToken, refreshToken };
 };
 
-const buildAuthHeaders = ({ accessToken, refreshToken }: AuthTokens): Record<string, string> => ({
+const buildAuthHeaders = ({
+  accessToken,
+  refreshToken
+}: AuthTokens): Record<string, string> => ({
   Authorization: `Bearer ${accessToken ?? "UNKNOWN"}`,
   "X-Refresh-Token": refreshToken ?? UNKNOWN
 });
 
 // ─── Timing Helpers ───────────────────────────────────────────────────────────
 
-const timedFetch = async (label: string, fn: () => Promise<Response>): Promise<Response> => {
+const timedFetch = async (
+  label: string,
+  fn: () => Promise<Response>
+): Promise<Response> => {
   console.log(`⏳ ${label}...`);
   const start = performance.now();
   const response = await fn();
-  console.log(`✅ ${label} completed in ${(performance.now() - start).toFixed(2)}ms`);
+  console.log(
+    `✅ ${label} completed in ${(performance.now() - start).toFixed(2)}ms`
+  );
   return response;
 };
 
 const timedJsonParse = async <T>(response: Response): Promise<T> => {
   console.log("⏳ Parsing JSON response...");
   const start = performance.now();
-  const result = await response.json() as T;
+  const result = (await response.json()) as T;
   console.log(`✅ JSON parsed in ${(performance.now() - start).toFixed(2)}ms`);
   return result;
 };
@@ -107,24 +124,30 @@ const handleGraphQLErrors = <T>(
   });
 
   const { extensions } = errors[0];
-  const errorCode: ALERT_BANNER_CODE =
-    (context === "query"
-      ? extensions?.errorCode ?? extensions?.classification
-      : extensions?.errorCode) as ALERT_BANNER_CODE;
+  const errorCode: ALERT_BANNER_CODE = (
+    context === "query"
+      ? (extensions?.errorCode ?? extensions?.classification)
+      : extensions?.errorCode
+  ) as ALERT_BANNER_CODE;
 
   console.log("Extracted Error Code:", errorCode);
 
-  const errorMessage = AlertBannerCodeMap[errorCode] ?? AlertBannerCodeMap.INTERNAL_SERVER_ERROR;
+  const errorMessage =
+    AlertBannerCodeMap[errorCode] ?? AlertBannerCodeMap.INTERNAL_SERVER_ERROR;
   console.log("Mapped Error Message:", errorMessage);
 
   console.log("🔔 Setting alert banner...");
   setAlert({ severity: ALERT_BANNER_CODE_SEVERITY.ERROR, code: errorCode });
 
   console.log("📊 Capturing Sentry exception...");
-  captureSentryException(SENTRY_MESSAGES[context], result, undefined, undefined, undefined, {
-    query,
-    accessToken
-  });
+  captureSentryException(
+    SENTRY_MESSAGES[context],
+    result,
+    undefined,
+    undefined,
+    undefined,
+    { query, accessToken }
+  );
 
   console.groupEnd();
   throw new Error(errorMessage.value);
@@ -147,10 +170,14 @@ const handleUploadNotOk = (
   });
 
   console.log("📊 Capturing Sentry exception for upload failure...");
-  captureSentryException(SENTRY_MESSAGES.uploadNotOk, response, undefined, undefined, undefined, {
-    query,
-    accessToken: tokens.accessToken
-  });
+  captureSentryException(
+    SENTRY_MESSAGES.uploadNotOk,
+    response,
+    undefined,
+    undefined,
+    undefined,
+    { query, accessToken: tokens.accessToken }
+  );
 
   console.groupEnd();
   throw new Error("Failed to upload file");
@@ -159,7 +186,10 @@ const handleUploadNotOk = (
 const handleFetchException = (error: unknown): never => {
   console.group("💥 Exception Caught");
   console.error("Error Type:", (error as object)?.constructor?.name);
-  console.error("Error Message:", error instanceof Error ? error.message : String(error));
+  console.error(
+    "Error Message:",
+    error instanceof Error ? error.message : String(error)
+  );
   console.error("Stack Trace:", error instanceof Error ? error.stack : "N/A");
   console.groupEnd();
   throw error;
@@ -187,14 +217,20 @@ export const fetchGraphQL = async <T, E>(
     const response = await timedFetch("Sending fetch request", () =>
       fetch(GRAPHQL_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...buildAuthHeaders(tokens) },
+        headers: {
+          "Content-Type": "application/json",
+          ...buildAuthHeaders(tokens)
+        },
         credentials: "include",
         body: requestBody
       })
     );
 
     console.log("Response Status:", response.status, response.statusText);
-    console.log("Response Headers:", Object.fromEntries(response.headers.entries()));
+    console.log(
+      "Response Headers:",
+      Object.fromEntries(response.headers.entries())
+    );
 
     const result = await timedJsonParse<GraphQLResponse<T>>(response);
     console.log("Response Data:", JSON.stringify(result, null, 2));
@@ -227,7 +263,12 @@ export const uploadFileGraphQL = async <T, E>(
 
   console.group("📁 File Information");
   console.log("File Name:", file.name);
-  console.log("File Size:", file.size, "bytes", `(${(file.size / 1024).toFixed(2)} KB)`);
+  console.log(
+    "File Size:",
+    file.size,
+    "bytes",
+    `(${(file.size / 1024).toFixed(2)} KB)`
+  );
   console.log("File Type:", file.type);
   console.log("Last Modified:", new Date(file.lastModified).toISOString());
   console.groupEnd();
@@ -256,7 +297,10 @@ export const uploadFileGraphQL = async <T, E>(
 
     console.log("Response Status:", response.status, response.statusText);
     console.log("Response OK:", response.ok);
-    console.log("Response Headers:", Object.fromEntries(response.headers.entries()));
+    console.log(
+      "Response Headers:",
+      Object.fromEntries(response.headers.entries())
+    );
 
     if (!response.ok) {
       return handleUploadNotOk(response, query, tokens, setAlert);
