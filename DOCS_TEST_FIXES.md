@@ -12,10 +12,13 @@ This document provides a detailed breakdown of the issues identified during the 
 
 ## 1. Environmental & Data Dependencies (Staging)
 
-### A. Analyst Role Subscription
+### A. Analyst Role Redirect (Company Mismatch)
 - **Issue:** The `analyst` user (`edevnow@gmail.com`) is consistently redirected to the `/membership` page.
-- **Cause:** GraphQL logs show `subscriptionStatus: null` for this user. The application requires an `ACTIVE` subscription to access the portal shell.
-- **Fix:** Update the staging database to assign an active subscription plan to `edevnow@gmail.com`.
+- **Cause:** Diagnostic checks reveal that `edevnow@gmail.com` is associated with **Company ID `69208769fed3e321618d0f14`**, while the `admin` (`james2024karl@gmail.com`) and other working roles belong to **Company ID `692c4a7a2ac0d825955bca04`**.
+- **Observation:** The Admin's company has an `ACTIVE` subscription, but the Analyst's company does **not** have an active subscription on staging, triggering the redirect.
+- **Fix:** Either:
+    1. Update the staging database to move `edevnow@gmail.com` to Company `692c4a7a2ac0d825955bca04`.
+    2. Assign an active subscription plan to Company `69208769fed3e321618d0f14`.
 
 ### B. Admin Sales Order (Empty Customer List)
 - **Issue:** The `admin` role fails during the "Create Sales Order" flow.
