@@ -1,77 +1,69 @@
-import { AlertBanner } from "../types/alertBanner";
-import { GraphQLResponse } from "./types";
-import { AlertBannerCodeMap } from "../constants/alertBannerCodeMap";
 import {
+  GraphQLResponse,
+  AlertBannerCodeMap,
   ALERT_BANNER_CODE,
-  ALERT_BANNER_CODE_SEVERITY
-} from "../enums/alertCode";
-import { markGraphQLAlertShown } from "./graphqlAlertMarker";
+  ALERT_BANNER_CODE_SEVERITY,
+  captureSentryException,
+  buildSentryContext
+} from "@kivunova/kivufrontendcommon";
+import { AlertBanner } from "../types/alertBanner";
 
-/** Map GraphQL error extensions to a banner code that exists in {@link AlertBannerCodeMap}. */
-function bannerCodeFromGraphQLExtensions(extensions?: {
-  errorCode?: string;
-  classification?: string;
-}): ALERT_BANNER_CODE {
-  const raw = extensions?.errorCode ?? extensions?.classification;
-  if (typeof raw === "string" && raw in AlertBannerCodeMap) {
-    return raw as ALERT_BANNER_CODE;
+const GRAPHQL_ENDPOINT =
+  process.env.VITE_GRAPHQL_ENDPOINT ||
+  process.env.REACT_APP_GRAPHQL_URL ||
+  "http://localhost:8081/graphql";
+
+const getCookie = (name: string): string | null => {
+  if (typeof document === "undefined") return null;
+  const prefix = `${name}=`;
+  for (let cookie of document.cookie.split(";")) {
+    cookie = cookie.trim();
+    if (cookie.startsWith(prefix)) {
+      const val = cookie.substring(prefix.length);
+      try {
+        return decodeURIComponent(val);
+      } catch {
+        return val;
+      }
+    }
   }
-  return ALERT_BANNER_CODE.INTERNAL_SERVER_ERROR;
-}
+  return null;
+};
 
-type ErrorHandler = (
-  exceptionName: string,
-  error: unknown,
-  userId?: string,
-  companyId?: string,
-  storeId?: string,
-  options?: { [key: string]: string }
-) => void;
+const buildAuthHeaders = () => ({
+  Authorization: `Bearer ${getCookie("accessToken") ?? "UNKNOWN"}`,
+  "X-Refresh-Token": getCookie("refreshToken") ?? "UNKNOWN"
+});
 
 export const fetchGraphQL = async <T, E>(
   query: string,
   variables: E,
-  setAlert: (alert: AlertBanner) => void,
-  errorHandler?: ErrorHandler
+  setAlert: (alert: AlertBanner) => void
 ): Promise<T> => {
-  const graphqlEndpoint =
-    (process.env.REACT_APP_GQL_ENDPOINT as string | undefined) ??
-    "http://localhost:8081/graphql";
-  const response = await fetch(graphqlEndpoint || "", {
+  const response = await fetch(GRAPHQL_ENDPOINT, {
     method: "POST",
+    headers: { "Content-Type": "application/json", ...buildAuthHeaders() },
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json"
-    },
     body: JSON.stringify({ query, variables })
   });
-
-  const result: GraphQLResponse<T> = await response.json();
-
-  if (result.errors) {
-    const bannerCode = bannerCodeFromGraphQLExtensions(
-      result.errors[0].extensions
+  const result = (await response.json()) as GraphQLResponse<T>;
+  if (result.errors?.length) {
+    const { extensions } = result.errors[0];
+    const errorCode = (extensions?.errorCode ??
+      extensions?.classification ??
+      "INTERNAL_SERVER_ERROR") as ALERT_BANNER_CODE;
+    setAlert({ severity: ALERT_BANNER_CODE_SEVERITY.ERROR, code: errorCode });
+    captureSentryException(
+      "GraphQL API call failed",
+      result,
+      buildSentryContext("graphql", "query", undefined, undefined, undefined, {
+        query,
+        errorCode
+      })
     );
-    const errorMessage = AlertBannerCodeMap[bannerCode];
-    setAlert({
-      severity: ALERT_BANNER_CODE_SEVERITY.ERROR,
-      code: bannerCode
-    });
-
-    if (errorHandler) {
-      errorHandler(
-        "GraphQL API call failed",
-        result,
-        undefined,
-        undefined,
-        undefined,
-        { query }
-      );
-    }
-
-    throw markGraphQLAlertShown(new Error(errorMessage.value));
+    throw new Error(AlertBannerCodeMap[errorCode]?.value ?? "Unknown error");
   }
-
+  if (!result.data) throw new Error("GraphQL response missing data");
   return result.data;
 };
 
@@ -79,74 +71,49 @@ export const uploadFileGraphQL = async <T, E>(
   query: string,
   variables: E,
   file: File,
-  setAlert: (alert: AlertBanner) => void,
-  errorHandler?: ErrorHandler
+  setAlert: (alert: AlertBanner) => void
 ): Promise<T> => {
   const formData = new FormData();
-  const grapqlEnpoint =
-    (process.env.REACT_APP_GQL_ENDPOINT as string | undefined) ??
-    "http://localhost:8081/graphql";
-
-  const map = JSON.stringify({
-    file: ["variables.file"]
-  });
-
   formData.append("operations", JSON.stringify({ query, variables }));
-  formData.append("map", map);
+  formData.append("map", JSON.stringify({ file: ["variables.file"] }));
   formData.append("file", file);
-
-  const response = await fetch(grapqlEnpoint || "", {
+  const response = await fetch(GRAPHQL_ENDPOINT, {
     method: "POST",
+    headers: buildAuthHeaders(),
     credentials: "include",
-    headers: {},
     body: formData
   });
-
   if (!response.ok) {
     setAlert({
       severity: ALERT_BANNER_CODE_SEVERITY.ERROR,
       code: ALERT_BANNER_CODE.FAILED_TO_UPLOAD_FILE_TO_S3
     });
-
-    if (errorHandler) {
-      errorHandler(
-        "GraphQL API call failed to upload file: response not OK",
-        response,
-        undefined,
-        undefined,
-        undefined,
-        { query }
-      );
-    }
-
-    throw markGraphQLAlertShown(new Error("Failed to upload file"));
-  }
-
-  const result: GraphQLResponse<T> = await response.json();
-
-  if (result.errors) {
-    const bannerCode = bannerCodeFromGraphQLExtensions(
-      result.errors[0].extensions
+    captureSentryException(
+      "GraphQL upload failed: response not OK",
+      response,
+      buildSentryContext("graphql", "upload", undefined, undefined, undefined, {
+        query,
+        status: response.status
+      })
     );
-    const errorMessage = AlertBannerCodeMap[bannerCode];
-    setAlert({
-      severity: ALERT_BANNER_CODE_SEVERITY.ERROR,
-      code: bannerCode
-    });
-
-    if (errorHandler) {
-      errorHandler(
-        "GraphQL API call failed to upload file",
-        result,
-        undefined,
-        undefined,
-        undefined,
-        { query }
-      );
-    }
-
-    throw markGraphQLAlertShown(new Error(errorMessage.value));
+    throw new Error("Failed to upload file");
   }
-
+  const result = (await response.json()) as GraphQLResponse<T>;
+  if (result.errors?.length) {
+    const { extensions } = result.errors[0];
+    const errorCode = (extensions?.errorCode ??
+      "INTERNAL_SERVER_ERROR") as ALERT_BANNER_CODE;
+    setAlert({ severity: ALERT_BANNER_CODE_SEVERITY.ERROR, code: errorCode });
+    captureSentryException(
+      "GraphQL upload failed",
+      result,
+      buildSentryContext("graphql", "upload", undefined, undefined, undefined, {
+        query,
+        errorCode
+      })
+    );
+    throw new Error(AlertBannerCodeMap[errorCode]?.value ?? "Unknown error");
+  }
+  if (!result.data) throw new Error("GraphQL response missing data");
   return result.data;
 };

@@ -154,7 +154,7 @@ describe("useGetSupplierList", () => {
         await result.current.mutateAsync();
       })
     ).rejects.toThrow(
-      "Get supplier list failed: missing suppliers on listAllSuppliers"
+      "Get supplier list failed: missing suppliers"
     );
   });
 
