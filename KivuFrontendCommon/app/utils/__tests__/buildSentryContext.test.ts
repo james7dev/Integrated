@@ -1,7 +1,7 @@
 import { buildSentryContext } from "../buildSentryContext";
 
 describe("buildSentryContext", () => {
-  it("should create context with module and operation", () => {
+  it("should return basic context when only module and operation provided", () => {
     const result = buildSentryContext("auth", "login");
     expect(result).toEqual({
       module: "auth",
@@ -14,7 +14,7 @@ describe("buildSentryContext", () => {
     expect(result).toEqual({
       module: "auth",
       operation: "login",
-      userId: "user123"
+      user_id: "user123"
     });
   });
 
@@ -23,8 +23,8 @@ describe("buildSentryContext", () => {
     expect(result).toEqual({
       module: "auth",
       operation: "login",
-      userId: "user123",
-      companyId: "company456"
+      user_id: "user123",
+      company_id: "company456"
     });
   });
 
@@ -39,27 +39,25 @@ describe("buildSentryContext", () => {
     expect(result).toEqual({
       module: "auth",
       operation: "login",
-      userId: "user123",
-      companyId: "company456",
-      storeId: "store789"
+      user_id: "user123",
+      company_id: "company456",
+      store_id: "store789"
     });
   });
 
-  it("should include extra fields when provided", () => {
-    const result = buildSentryContext(
-      "auth",
-      "login",
-      undefined,
-      undefined,
-      undefined,
-      {
-        extraField: "value"
-      }
-    );
+  it("should include extra attributes when provided", () => {
+    const result = buildSentryContext("auth", "login", "user123", "company456", "store789", {
+      apiCode: "SUCCESS",
+      retryCount: 1
+    });
     expect(result).toEqual({
       module: "auth",
       operation: "login",
-      extraField: "value"
+      user_id: "user123",
+      company_id: "company456",
+      store_id: "store789",
+      apiCode: "SUCCESS",
+      retryCount: 1
     });
   });
 
@@ -68,9 +66,9 @@ describe("buildSentryContext", () => {
     expect(result).toEqual({
       module: "api",
       operation: "fetch",
-      userId: "123",
-      companyId: "456",
-      storeId: "789"
+      user_id: "123",
+      company_id: "456",
+      store_id: "789"
     });
   });
 
@@ -79,8 +77,7 @@ describe("buildSentryContext", () => {
     expect(result).toEqual({
       module: "auth",
       operation: "login",
-      companyId: "company456"
+      company_id: "company456"
     });
-    expect(result).not.toHaveProperty("userId");
   });
 });
