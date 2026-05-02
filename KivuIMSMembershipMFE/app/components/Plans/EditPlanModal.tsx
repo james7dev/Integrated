@@ -19,6 +19,7 @@ import {
 import type { Plan } from "../../Graphql/types/plan";
 import { PlanFormData } from "./types/planTypes";
 import { useUpdatePlan } from "../../hooks/api/usePlan";
+import { dialogTitleCenterSx } from "../common/dialogTitleCenterSx";
 
 interface EditPlanModalProps {
   open: boolean;
@@ -74,7 +75,7 @@ const EditPlanModal: React.FC<EditPlanModalProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
+      <DialogTitle sx={dialogTitleCenterSx}>
         <Typography variant="h6" fontWeight="bold">
           {t("plan-edit-title", "Edit Plan")}
         </Typography>

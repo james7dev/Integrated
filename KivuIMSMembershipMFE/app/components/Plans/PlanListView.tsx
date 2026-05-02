@@ -24,7 +24,11 @@ import { FeatureCode } from "../Features/enums/featureEnums";
 import AnimatedContainer from "../common/AnimatedContainer";
 import { useGetPlanList, useGetPlanPricing } from "../../hooks/api/usePlan";
 import { useGetBillingCycleList } from "../../hooks/api/useBillingCycle";
+import { useGetSubscriptionList } from "../../hooks/api/useSubscription";
 import type { RootState } from "../../store/store";
+import PlansExistingSubscriptionModal, {
+  type ExistingSubscriptionKind,
+} from "./PlansExistingSubscriptionModal";
 import {
   KivuI18nContext,
   localizedPath,
@@ -57,14 +61,24 @@ const PlanListView: React.FC = () => {
   const getPlanListMutation = useGetPlanList();
   const getBillingCycleListMutation = useGetBillingCycleList();
   const getPlanPricingMutation = useGetPlanPricing();
+  const getSubscriptionListMutation = useGetSubscriptionList();
+  const subscriptionList = useSelector(
+    (state: RootState) => state.subscriptions.subscriptionList,
+  );
 
   const [billingCycles, setBillingCycles] = useState<BillingCycle[]>([]);
+  const [existingSubscriptionModalOpen, setExistingSubscriptionModalOpen] =
+    useState(false);
   const [selectedBillingCycleId, setSelectedBillingCycleId] = useState<
     string | null
   >(null);
   const [planPricingByPlanId, setPlanPricingByPlanId] = useState<
     Record<string, ResolvedPricing>
   >({});
+
+  useEffect(() => {
+    getSubscriptionListMutation.mutateAsync({}).catch(() => {});
+  }, []);
 
   useEffect(() => {
     getPlanListMutation.mutateAsync({ activeOnly: true }).catch(() => {});
@@ -135,6 +149,19 @@ const PlanListView: React.FC = () => {
     run();
   }, [activePlansFromStore, selectedBillingCycleId, billingCycles]);
 
+  const existingSubscriptionKind =
+    useMemo((): ExistingSubscriptionKind | null => {
+      const list = subscriptionList ?? [];
+      const hasActive = list.some((s) => s.status === "ACTIVE");
+      const hasPending = list.some((s) => s.status === "PENDING");
+      if (hasActive && hasPending) return "BOTH";
+      if (hasActive) return "ACTIVE";
+      if (hasPending) return "PENDING";
+      return null;
+    }, [subscriptionList]);
+
+  const planSelectionBlocked = existingSubscriptionKind !== null;
+
   const plans: PlanWithFeatures[] = (planList ?? []).map((p) => {
     const pricing = planPricingByPlanId[p.planId];
     return {
@@ -147,7 +174,7 @@ const PlanListView: React.FC = () => {
     };
   });
 
-  const handleSelectPlan = (planId: string) => {
+  const proceedToOrderSummary = (planId: string) => {
     const selectedPlan = plans.find((p) => p.planId === planId);
     if (selectedPlan) {
       const pricing = planPricingByPlanId[planId];
@@ -168,6 +195,14 @@ const PlanListView: React.FC = () => {
         state: { plan: planPayload },
       });
     }
+  };
+
+  const handleSelectPlan = (planId: string) => {
+    if (planSelectionBlocked) {
+      setExistingSubscriptionModalOpen(true);
+      return;
+    }
+    proceedToOrderSummary(planId);
   };
 
   const colorSequence: Array<"blue" | "purple" | "pink"> = [
@@ -399,6 +434,7 @@ const PlanListView: React.FC = () => {
                       billingCycle={plan.billingCycle}
                       features={plan.features}
                       onSelect={handleSelectPlan}
+                      planSelectionBlocked={planSelectionBlocked}
                       isPopular={plan.name.includes("Premium")} // Middle card is popular (only if multiple plans)
                       color={colorSequence[index % colorSequence.length]}
                     />
@@ -409,6 +445,12 @@ const PlanListView: React.FC = () => {
           </Box>
         )}
       </Container>
+
+      <PlansExistingSubscriptionModal
+        open={existingSubscriptionModalOpen}
+        onClose={() => setExistingSubscriptionModalOpen(false)}
+        kind={existingSubscriptionKind ?? "ACTIVE"}
+      />
     </Box>
   );
 };

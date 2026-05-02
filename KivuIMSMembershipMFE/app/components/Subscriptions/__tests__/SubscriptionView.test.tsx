@@ -84,6 +84,14 @@ const preloadedStateWithActiveAndPast = {
   },
 };
 
+const preloadedStatePastOnly = {
+  user: { userDetails: mockUserDetails },
+  subscriptions: {
+    subscriptionList: [pastSubscription],
+    subscriptionDetail: null,
+  },
+};
+
 describe("SubscriptionView", () => {
   describe("Rendering", () => {
     it("renders the main heading", async () => {
@@ -91,7 +99,7 @@ describe("SubscriptionView", () => {
         preloadedState: { user: { userDetails: mockUserDetails } },
       });
       await waitFor(() => {
-        expect(screen.getByText("My Subscription")).toBeInTheDocument();
+        expect(screen.getByText("Your subscriptions")).toBeInTheDocument();
       });
     });
 
@@ -106,41 +114,46 @@ describe("SubscriptionView", () => {
       });
     });
 
-    it("renders current subscription section when active subscriptions exist", async () => {
+    it("renders subscription card when active subscriptions exist", async () => {
       renderWithProviders(<SubscriptionView />, {
         preloadedState: preloadedStateWithActive,
       });
       await waitFor(() => {
-        expect(screen.getByText("Current subscription")).toBeInTheDocument();
+        expect(screen.getByText("Standard plan")).toBeInTheDocument();
       });
     });
 
-    it("renders previous subscriptions section when past subscriptions exist", async () => {
+    it("renders active and past subscription cards in sort order", async () => {
       renderWithProviders(<SubscriptionView />, {
         preloadedState: preloadedStateWithActiveAndPast,
       });
       await waitFor(() => {
-        expect(screen.getByText("Previous subscriptions")).toBeInTheDocument();
+        expect(screen.getByText("Standard plan")).toBeInTheDocument();
+        expect(screen.getAllByText("Free tier").length).toBeGreaterThanOrEqual(
+          1,
+        );
       });
     });
   });
 
   describe("Subscription filtering", () => {
-    it("displays active subscriptions in current section", async () => {
+    it("displays active subscription card", async () => {
       renderWithProviders(<SubscriptionView />, {
         preloadedState: preloadedStateWithActive,
       });
       await waitFor(() => {
-        expect(screen.getByText("Current subscription")).toBeInTheDocument();
+        expect(screen.getByText("Standard plan")).toBeInTheDocument();
       });
     });
 
-    it("displays past subscriptions in previous section", async () => {
+    it("displays past subscription alongside active when both exist", async () => {
       renderWithProviders(<SubscriptionView />, {
         preloadedState: preloadedStateWithActiveAndPast,
       });
       await waitFor(() => {
-        expect(screen.getByText("Previous subscriptions")).toBeInTheDocument();
+        expect(screen.getAllByText("Free tier").length).toBeGreaterThanOrEqual(
+          1,
+        );
       });
     });
   });
@@ -153,7 +166,21 @@ describe("SubscriptionView", () => {
           subscriptions: { subscriptionList: [], subscriptionDetail: null },
         },
       });
-      expect(screen.getByText("My Subscription")).toBeInTheDocument();
+      expect(screen.getByText("Your subscriptions")).toBeInTheDocument();
+    });
+
+    it("shows Choose a plan when only past/cancelled subscriptions exist", async () => {
+      renderWithProviders(<SubscriptionView />, {
+        preloadedState: preloadedStatePastOnly,
+      });
+      await waitFor(() => {
+        expect(
+          screen.getByRole("button", { name: /choose a plan/i }),
+        ).toBeInTheDocument();
+      });
+      expect(
+        screen.getByText("You do not have an active subscription"),
+      ).toBeInTheDocument();
     });
   });
 
@@ -172,7 +199,7 @@ describe("SubscriptionView", () => {
         preloadedState: stateWithFree,
       });
       await waitFor(() => {
-        expect(screen.getByText("My Subscription")).toBeInTheDocument();
+        expect(screen.getByText("Your subscriptions")).toBeInTheDocument();
       });
       const freeTierElements = screen.queryAllByText(/Free tier/i);
       expect(freeTierElements.length).toBeGreaterThanOrEqual(0);
@@ -183,7 +210,7 @@ describe("SubscriptionView", () => {
         preloadedState: preloadedStateWithActive,
       });
       await waitFor(() => {
-        expect(screen.getByText("My Subscription")).toBeInTheDocument();
+        expect(screen.getByText("Your subscriptions")).toBeInTheDocument();
       });
       const standardPlanElements = screen.queryAllByText(/Standard plan/i);
       expect(standardPlanElements.length).toBeGreaterThanOrEqual(0);
@@ -196,9 +223,10 @@ describe("SubscriptionView", () => {
         preloadedState: preloadedStateWithActive,
       });
       await waitFor(() => {
-        expect(screen.getByText("Current subscription")).toBeInTheDocument();
+        expect(screen.getByText("Standard plan")).toBeInTheDocument();
       });
-      expect(screen.getByText("My Subscription")).toBeInTheDocument();
+      expect(screen.getByText("Your subscriptions")).toBeInTheDocument();
+      expect(screen.getByText("Active")).toBeInTheDocument();
     });
   });
 });

@@ -32,6 +32,8 @@ jest.mock("@kivunova/kivufrontendcommon", () => {
   const React = require("react");
   return {
     PAGE_PORTAL_DASHBOARD: "dashboard",
+    PAGE_ROUTE_MEMBERSHIP_PLANS: "membership/plans",
+    PAGE_ROUTE_MEMBERSHIP_SUBSCRIPTIONS: "membership/subscriptions",
     PORTAL_PREFIX: "portal",
     localizedPath: (path: string) => path,
     useKivunovaTranslation: () => ({
@@ -116,5 +118,25 @@ describe("Topbar Component", () => {
     fireEvent.click(backButton);
 
     expect(mockNavigate).toHaveBeenCalledWith(-1);
+  });
+
+  test("membership topbar shows Plans and Subscriptions and navigates", () => {
+    mockUseLocation.mockReturnValue({
+      pathname: "/en/membership/plans"
+    });
+
+    render(
+      <MemoryRouter>
+        <Topbar isMembership />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole("button", { name: /plans/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /subscriptions/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /subscriptions/i }));
+    expect(mockNavigate).toHaveBeenCalledWith("membership/subscriptions");
   });
 });

@@ -13,6 +13,8 @@ export const listPaymentsQuery = `
         amount
         currency
         transactionId
+        iremboInvoiceNumber
+        iremboPaymentLinkUrl
         phoneNumber
         countryCode
         cardLastFour
@@ -39,6 +41,8 @@ export const getPaymentQuery = `
         amount
         currency
         transactionId
+        iremboInvoiceNumber
+        iremboPaymentLinkUrl
         phoneNumber
         countryCode
         cardLastFour
@@ -48,6 +52,82 @@ export const getPaymentQuery = `
         createdAt
         updatedAt
       }
+    }
+  }
+`;
+
+export const createMembershipPaymentMutation = `
+  mutation CreateMembershipPayment($input: CreateMembershipPaymentInput!) {
+    createMembershipPayment(input: $input) {
+      code
+      payment {
+        paymentId
+        companyId
+        subscriptionId
+        paymentMethod
+        paymentStatus
+        amount
+        currency
+        transactionId
+        iremboInvoiceNumber
+        iremboPaymentLinkUrl
+        phoneNumber
+        countryCode
+        paidAt
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const createIremboInvoiceMutation = `
+  mutation CreateIremboInvoice($input: CreateIremboInvoiceInput!) {
+    createIremboInvoice(input: $input) {
+      code
+      invoice {
+        invoiceNumber
+        transactionId
+        paymentAccountIdentifier
+        paymentStatus
+        amount
+        currency
+        type
+        paymentLinkUrl
+        language
+        subscriptionActivated
+        reconciliationNoOp
+      }
+    }
+  }
+`;
+
+export const reconcileIremboPaymentMutation = `
+  mutation ReconcileIremboPayment($input: ReconcileIremboPaymentInput!) {
+    reconcileIremboPayment(input: $input) {
+      code
+      invoice {
+        invoiceNumber
+        transactionId
+        paymentAccountIdentifier
+        paymentStatus
+        amount
+        currency
+        type
+        paymentLinkUrl
+        language
+        subscriptionActivated
+        reconciliationNoOp
+      }
+    }
+  }
+`;
+
+export const initiateIremboMobileMoneyMutation = `
+  mutation InitiateIremboMobileMoney($input: InitiateIremboMobileMoneyInput!) {
+    initiateIremboMobileMoney(input: $input) {
+      code
+      data
     }
   }
 `;

@@ -5,6 +5,7 @@ export interface UserDetails {
   id?: string;
   storeId?: string;
   companyId?: string;
+  role?: string;
   [key: string]: unknown;
 }
 

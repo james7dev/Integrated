@@ -12,6 +12,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation,
 } from "@kivunova/kivufrontendcommon";
+import { dialogTitleCenterSx } from "../common/dialogTitleCenterSx";
 
 interface ContactCompanyAdminModalProps {
   open: boolean;
@@ -26,7 +27,7 @@ const ContactCompanyAdminModal: React.FC<ContactCompanyAdminModalProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
+      <DialogTitle sx={dialogTitleCenterSx}>
         <Typography variant="h6" fontWeight="bold">
           {t("contact-admin-modal-title", "Subscription access")}
         </Typography>

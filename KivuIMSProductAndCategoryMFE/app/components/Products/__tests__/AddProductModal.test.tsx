@@ -29,123 +29,6 @@ jest.mock("../../../Graphql/utils", () => ({
   fetchGraphQL: jest.fn(() => Promise.resolve({}))
 }));
 
-// Mock constants/products — must cover both DefaultProductFormValues (used by
-// the component) and all regex/map constants (used by productValidation.ts).
-jest.mock("../constants/products", () => ({
-  DefaultProductFormValues: {
-    name: "",
-    sellingMode: "",
-    description: "",
-    supplierId: "",
-    brandName: "",
-    categoryId: "",
-    baseUnit: "",
-    isPartialSellingAllowed: false,
-    storeId: ""
-  },
-  // Regex constants used by productValidation.ts
-  FORBIDDEN_CHARS_RE: /[<>{}|\\`]|\p{Cc}/u,
-  FORBIDDEN_CHARS_DESCRIPTION_RE: /[<>{}|\\`]|(?![\n\t])\p{Cc}/u,
-  ALLOWED_PRODUCT_NAME_RE:
-    /^[\p{L}\p{N}\p{M} \-_.,;:'"!@#$%^*+=~/?()[\]&€£¥]+$/u,
-  ALLOWED_SINGLE_CHAR_RE: /[\p{L}\p{N}\p{M} \-_.,;:'"!@#$%^*+=~/?()[\]&€£¥]/u,
-  SUSPICIOUS_SEQUENCES_RE: /[?*]{2,}|[&]{2,}|[!]{3,}/u,
-  // Unit label translation keys
-  UNIT_LABEL_KEYS: {
-    UNIT: "units.unit",
-    KG: "units.kg",
-    G: "units.g",
-    L: "units.litre",
-    ML: "units.ml",
-    M: "units.metre",
-    CM: "units.cm",
-    MM: "units.mm",
-    SQCM: "units.sqcm",
-    OZ: "units.oz",
-    LB: "units.lb",
-    BOTTLE: "units.bottle"
-  },
-  // Placeholder example maps
-  PURCHASE_PRICE_EXAMPLES: {
-    "units.unit": 1500,
-    "units.kg": 800,
-    "units.g": 5,
-    "units.litre": 1200,
-    "units.ml": 3,
-    "units.metre": 2500,
-    "units.cm": 50,
-    "units.mm": 10,
-    "units.sqcm": 30,
-    "units.oz": 200,
-    "units.lb": 600,
-    "units.bottle": 2500
-  },
-  SALES_PRICE_EXAMPLES: {
-    "units.unit": 2000,
-    "units.kg": 1200,
-    "units.g": 8,
-    "units.litre": 1800,
-    "units.ml": 5,
-    "units.metre": 3500,
-    "units.cm": 75,
-    "units.mm": 15,
-    "units.sqcm": 45,
-    "units.oz": 300,
-    "units.lb": 900,
-    "units.bottle": 3500
-  },
-  MIN_SALES_PRICE_EXAMPLES: {
-    "units.unit": 1700,
-    "units.kg": 900,
-    "units.g": 6,
-    "units.litre": 1400,
-    "units.ml": 4,
-    "units.metre": 2800,
-    "units.cm": 60,
-    "units.mm": 12,
-    "units.sqcm": 35,
-    "units.oz": 230,
-    "units.lb": 700,
-    "units.bottle": 2800
-  },
-  QUANTITY_EXAMPLES: {
-    "units.unit": "e.g. 50",
-    "units.kg": "e.g. 25.5",
-    "units.g": "e.g. 500",
-    "units.litre": "e.g. 10",
-    "units.ml": "e.g. 750",
-    "units.metre": "e.g. 5.5",
-    "units.cm": "e.g. 100",
-    "units.mm": "e.g. 200",
-    "units.sqcm": "e.g. 300",
-    "units.oz": "e.g. 16",
-    "units.lb": "e.g. 10",
-    "units.bottle": "e.g. 24"
-  }
-}));
-
-jest.mock("../constants/displayLabels", () => ({
-  UNIT_DISPLAY_LABELS: {
-    UNIT: "Unit",
-    KG: "Kilogram (kg)",
-    G: "Gram (g)",
-    L: "Liter (L)",
-    ML: "Milliliter (ml)",
-    M: "Meter (m)",
-    CM: "Centimeter (cm)",
-    MM: "Millimeter (mm)",
-    SQCM: "Square Centimeter (cm²)",
-    OZ: "Ounce (oz)",
-    LB: "Pound (lb)",
-    BOTTLE: "Bottle"
-  },
-  SELLING_MODE_DISPLAY_LABELS: {
-    SINGLE_ITEM: "Single Item",
-    UNIT_BASED: "Unit Based (Piece)",
-    MEASURED: "Measured Quantity"
-  }
-}));
-
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
@@ -192,9 +75,14 @@ jest.mock("../../../hooks/api/useCategory", () => ({
   useGetCategoryList: () => ({
     mutateAsync: jest.fn().mockResolvedValue([]),
     isPending: false
+  }),
+  useCreateCategory: () => ({
+    mutateAsync: jest.fn().mockResolvedValue("cat-new"),
+    isPending: false
   })
 }));
 
+// Mock sellingModeUtils from the path the component actually imports
 jest.mock("../utils/sellingModeUtils", () => ({
   getAllowedUnitsForSellingMode: () => [
     "UNIT",
@@ -220,6 +108,24 @@ jest.mock("../utils/sellingModeUtils", () => ({
   isPartialSellingPermitted: () => true
 }));
 
+// Mock only default form values; keep regex/constants used by productValidation
+jest.mock("../constants/products", () => ({
+  ...jest.requireActual<typeof import("../constants/products")>(
+    "../constants/products"
+  ),
+  DefaultProductFormValues: {
+    name: "",
+    sellingMode: "",
+    description: "",
+    supplierId: "",
+    brandName: "",
+    categoryId: "",
+    baseUnit: "",
+    isPartialSellingAllowed: false,
+    storeId: ""
+  }
+}));
+
 describe("AddProductModal", () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -230,15 +136,18 @@ describe("AddProductModal", () => {
   const mockOnClose = jest.fn();
   const mockSetAlert = jest.fn();
 
+  // Helper function to get input by label
   const getInputByLabel = (labelText: string) => {
     const label = screen.getByLabelText(labelText);
     return label;
   };
 
+  // Helper function to fill required fields — selects UNIT_BASED
   const fillRequiredFields = async () => {
     const nameInput = getInputByLabel("Product Name*");
     fireEvent.change(nameInput, { target: { value: "BoomHigh" } });
 
+    // Open and select Selling Mode via the combobox trigger div
     const sellingModeSelect = screen.getByLabelText("Selling Mode*");
     const selectTrigger = sellingModeSelect.parentElement!.querySelector(
       '[role="combobox"]'
@@ -333,21 +242,36 @@ describe("AddProductModal", () => {
 
   it("renders modal when open", () => {
     renderModal();
+
     expect(screen.getByRole("presentation")).toBeInTheDocument();
     expect(screen.getByText("Add New Product")).toBeInTheDocument();
   });
 
+  it("shows quick add category control beside category field", () => {
+    renderModal();
+
+    expect(
+      screen.getByRole("button", { name: "Add new category" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("add-product-category-select")
+    ).toBeInTheDocument();
+  });
+
   it("does not render when closed", () => {
     renderModal(false);
+
     expect(screen.queryByText("Add New Product")).not.toBeInTheDocument();
   });
 
   it("closes modal when close button is clicked", () => {
     renderModal();
+
     const closeButtons = screen.getAllByRole("button");
     const closeButton = closeButtons.find((button) =>
       button.querySelector('[data-testid="CloseIcon"]')
     );
+
     if (closeButton) {
       fireEvent.click(closeButton);
       expect(mockOnClose).toHaveBeenCalled();
@@ -356,16 +280,21 @@ describe("AddProductModal", () => {
 
   it("closes modal when cancel button is clicked", () => {
     renderModal();
+
     const cancelButton = screen.getByRole("button", { name: /cancel/i });
     fireEvent.click(cancelButton);
+
     expect(mockOnClose).toHaveBeenCalled();
   });
 
   describe("Form Validation", () => {
     it("shows validation error when product name is empty", async () => {
       renderModal();
+
+      // Try to submit without filling any fields
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(
           screen.getByText("Product name is required")
@@ -375,11 +304,16 @@ describe("AddProductModal", () => {
 
     it("shows validation errors for empty selling mode field", async () => {
       renderModal();
+
+      // Fill name but leave selling mode empty
       const nameInput = getInputByLabel("Product Name*");
       fireEvent.change(nameInput, { target: { value: "Test Product" } });
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
+        // Check that the select field has error state by checking for Mui-error class
         const sellingModeInput = getInputByLabel("Selling Mode*");
         const parentDiv = sellingModeInput.closest(".MuiInputBase-root");
         expect(parentDiv).toHaveClass("Mui-error");
@@ -388,10 +322,15 @@ describe("AddProductModal", () => {
 
     it("requires all mandatory fields before submission", async () => {
       renderModal();
+
+      // Try submitting with only name filled
       const nameInput = getInputByLabel("Product Name*");
       fireEvent.change(nameInput, { target: { value: "Test Product" } });
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
+      // Form should not call the API with incomplete data
       await waitFor(
         () => {
           expect(mockCreateProductMutateAsync).not.toHaveBeenCalled();
@@ -402,6 +341,7 @@ describe("AddProductModal", () => {
 
     it("renders description field as multiline", () => {
       renderModal();
+
       const descriptionField = getInputByLabel("Description*");
       expect(descriptionField).toHaveAttribute("rows", "3");
     });
@@ -410,9 +350,12 @@ describe("AddProductModal", () => {
   describe("Form Submission", () => {
     it("submits form with valid data", async () => {
       renderModal();
+
       await fillRequiredFields();
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(mockCreateProductMutateAsync).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -427,15 +370,23 @@ describe("AddProductModal", () => {
 
     it("submits form data with all fields", async () => {
       renderModal();
+
       await fillRequiredFields();
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(mockCreateProductMutateAsync).toHaveBeenCalled();
       });
+
       const callArgs = mockCreateProductMutateAsync.mock.calls[0][0];
+
+      // Should include required fields — fillRequiredFields selects UNIT_BASED
       expect(callArgs.name).toBe("BoomHigh");
       expect(callArgs.sellingMode).toBe(SellingMode.UNIT_BASED);
+
+      // Empty strings should be included as they are default values from the form
       expect(callArgs).toHaveProperty("description");
       expect(callArgs).toHaveProperty("supplierId");
       expect(callArgs).toHaveProperty("brandName");
@@ -446,9 +397,12 @@ describe("AddProductModal", () => {
 
     it("closes modal after successful submission", async () => {
       renderModal();
+
       await fillRequiredFields();
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(mockOnClose).toHaveBeenCalled();
       });
@@ -456,12 +410,17 @@ describe("AddProductModal", () => {
 
     it("resets form after successful submission", async () => {
       renderModal();
+
       await fillRequiredFields();
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(mockCreateProductMutateAsync).toHaveBeenCalled();
       });
+
+      // Verify the mutation was called (form reset happens internally)
       expect(mockCreateProductMutateAsync).toHaveBeenCalledTimes(1);
     });
 
@@ -470,16 +429,21 @@ describe("AddProductModal", () => {
       mockCreateProductMutateAsync.mockRejectedValueOnce(
         new Error("Network error")
       );
+
       renderModal();
+
       await fillRequiredFields();
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           "❌ Failed to create product:",
           expect.any(Error)
         );
       });
+
       consoleErrorSpy.mockRestore();
     });
   });
@@ -487,18 +451,24 @@ describe("AddProductModal", () => {
   describe("Optional Fields", () => {
     it("submits form with optional fields filled", async () => {
       renderModal();
+
       await fillRequiredFields();
+
+      // Fill in optional fields (Supplier is a dropdown; category already set in fillRequiredFields)
       const supplierIdField = getInputByLabel("Supplier");
       const brandNameField = getInputByLabel("Brand Name*");
       const descriptionField = getInputByLabel("Description*");
+
       fireEvent.mouseDown(supplierIdField);
       fireEvent.click(screen.getByRole("option", { name: "Supplier 1" }));
       fireEvent.change(brandNameField, { target: { value: "KivuNova" } });
       fireEvent.change(descriptionField, {
         target: { value: "High-quality vape product" }
       });
+
       const submitButton = screen.getByRole("button", { name: /add product/i });
       fireEvent.click(submitButton);
+
       await waitFor(() => {
         expect(mockCreateProductMutateAsync).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -514,19 +484,23 @@ describe("AddProductModal", () => {
 
     it("allows selection of base unit", async () => {
       renderModal();
+
       const baseUnitSelect = screen.getByLabelText("Base Unit*");
       const selectTrigger = baseUnitSelect.parentElement!.querySelector(
         '[role="combobox"]'
       ) as HTMLElement;
       fireEvent.mouseDown(selectTrigger);
+
       await waitFor(() => {
         expect(screen.getByRole("listbox")).toBeInTheDocument();
       });
+
       const ozOption = document.querySelector(
         '[data-value="OZ"]'
       ) as HTMLElement;
       expect(ozOption).toBeInTheDocument();
       fireEvent.click(ozOption);
+
       await waitFor(() => {
         const hiddenInput = baseUnitSelect.parentElement?.querySelector(
           'input[name="baseUnit"]'
@@ -537,12 +511,16 @@ describe("AddProductModal", () => {
 
     it("allows selection of partial selling allowed", async () => {
       renderModal();
+
       const partialSellingInput = getInputByLabel("Partial Selling Allowed*");
       fireEvent.mouseDown(partialSellingInput);
+
       await waitFor(() => {
         const yesOption = screen.getByRole("option", { name: "Yes" });
         fireEvent.click(yesOption);
       });
+
+      // Check the hidden input that holds the actual value
       await waitFor(() => {
         const hiddenInput = partialSellingInput.parentElement?.querySelector(
           'input[name="isPartialSellingAllowed"]'
@@ -555,14 +533,18 @@ describe("AddProductModal", () => {
   describe("Select Fields", () => {
     it("allows selection of selling mode options", async () => {
       renderModal();
+
       const sellingModeSelect = screen.getByLabelText("Selling Mode*");
       const selectTrigger = sellingModeSelect.parentElement!.querySelector(
         '[role="combobox"]'
       ) as HTMLElement;
       fireEvent.mouseDown(selectTrigger);
+
       await waitFor(() => {
         expect(screen.getByRole("listbox")).toBeInTheDocument();
       });
+
+      // Names come from SELLING_MODE_DISPLAY_LABELS as rendered in the DOM
       expect(
         screen.getByRole("option", { name: "Single Item" })
       ).toBeInTheDocument();
@@ -576,14 +558,18 @@ describe("AddProductModal", () => {
 
     it("allows selection of base unit options", async () => {
       renderModal();
+
       const baseUnitSelect = screen.getByLabelText("Base Unit*");
       const selectTrigger = baseUnitSelect.parentElement!.querySelector(
         '[role="combobox"]'
       ) as HTMLElement;
       fireEvent.mouseDown(selectTrigger);
+
       await waitFor(() => {
         expect(screen.getByRole("listbox")).toBeInTheDocument();
       });
+
+      // Names come from UNIT_DISPLAY_LABELS as rendered in the DOM
       expect(screen.getByRole("option", { name: "Unit" })).toBeInTheDocument();
       expect(
         screen.getByRole("option", { name: "Gram (g)" })
@@ -619,8 +605,10 @@ describe("AddProductModal", () => {
 
     it("allows selection of partial selling options", async () => {
       renderModal();
+
       const partialSellingInput = getInputByLabel("Partial Selling Allowed*");
       fireEvent.mouseDown(partialSellingInput);
+
       await waitFor(() => {
         expect(screen.getByRole("option", { name: "Yes" })).toBeInTheDocument();
         expect(screen.getByRole("option", { name: "No" })).toBeInTheDocument();
@@ -629,22 +617,31 @@ describe("AddProductModal", () => {
   });
 
   describe("UI Sections", () => {
-    it("renders all form sections", () => {
+    it("renders a single form flow without section headings", () => {
       renderModal();
-      expect(screen.getByText("Required Information")).toBeInTheDocument();
-      expect(screen.getByText("Additional Information")).toBeInTheDocument();
-      const descriptionElements = screen.getAllByText("Description");
-      expect(descriptionElements.length).toBeGreaterThan(0);
+
+      expect(
+        screen.queryByText("Required Information")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Additional Information")
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/^Description$/)).not.toBeInTheDocument();
+
+      expect(getInputByLabel("Product Name*")).toBeInTheDocument();
+      expect(getInputByLabel("Description*")).toBeInTheDocument();
     });
 
     it("renders all required fields", () => {
       renderModal();
+
       expect(getInputByLabel("Product Name*")).toBeInTheDocument();
       expect(getInputByLabel("Selling Mode*")).toBeInTheDocument();
     });
 
     it("renders additional and inventory fields", () => {
       renderModal();
+
       expect(getInputByLabel("Supplier")).toBeInTheDocument();
       expect(getInputByLabel("Category*")).toBeInTheDocument();
       expect(getInputByLabel("Base Unit*")).toBeInTheDocument();
@@ -683,16 +680,15 @@ describe("AddProductModal", () => {
       } as any);
     });
 
-    it("shows supplier hint before a store is selected", async () => {
+    it("does not show supplier picker until a store is selected", async () => {
       renderModal(true, adminStore);
+
       await waitFor(() => {
         expect(
           screen.getByTestId("add-product-store-select")
         ).toBeInTheDocument();
       });
-      expect(
-        screen.getByText(/Select a store to load suppliers/i)
-      ).toBeInTheDocument();
+
       expect(
         screen.queryByTestId("add-product-supplier-select")
       ).not.toBeInTheDocument();
@@ -700,13 +696,17 @@ describe("AddProductModal", () => {
 
     it("requires store before submit", async () => {
       renderModal(true, adminStore);
+
       await waitFor(() => {
         expect(
           screen.getByTestId("add-product-store-select")
         ).toBeInTheDocument();
       });
+
       await fillRequiredFields();
+
       fireEvent.click(screen.getByRole("button", { name: /add product/i }));
+
       await waitFor(() => {
         expect(screen.getByText("Store is required")).toBeInTheDocument();
       });
@@ -715,33 +715,42 @@ describe("AddProductModal", () => {
 
     it("submits with selected store", async () => {
       renderModal(true, adminStore);
+
       await waitFor(() => {
         expect(
           screen.getByTestId("add-product-store-select")
         ).toBeInTheDocument();
       });
+
       await waitFor(() => {
         expect(mockFetchGraphQL).toHaveBeenCalled();
       });
       await waitFor(() => {
         expect(screen.queryByText("Loading stores…")).not.toBeInTheDocument();
       });
+
+      // Scope to this field only — parentElement + querySelector can match Selling Mode’s combobox first.
       const storeField = screen.getByTestId("add-product-store-select");
       const storeTrigger = storeField.querySelector(
         '[role="combobox"]'
       ) as HTMLElement;
       fireEvent.mouseDown(storeTrigger);
+
       const storeOneOption = await screen.findByRole("option", {
         name: "Store One"
       });
       fireEvent.click(storeOneOption);
+
       await waitFor(() => {
         expect(
           screen.getByTestId("add-product-supplier-select")
         ).toBeInTheDocument();
       });
+
       await fillRequiredFields();
+
       fireEvent.click(screen.getByRole("button", { name: /add product/i }));
+
       await waitFor(() => {
         expect(mockCreateProductMutateAsync).toHaveBeenCalledWith(
           expect.objectContaining({

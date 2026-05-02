@@ -3,25 +3,46 @@ import { screen, waitFor } from "@testing-library/react";
 import { renderWithProviders, userEvent } from "../../../test-utils";
 import "@testing-library/jest-dom";
 import OrderSummary from "../OrderSummary";
-import { ROUTE_PLANS } from "../../../constants/routes";
+import { ROUTE_PLANS, ROUTE_SUBSCRIPTIONS } from "../../../constants/routes";
 
-const mockPlanData = {
+const mockMutateAsync = jest.fn();
+
+jest.mock("../../../hooks/api/useSubscription", () => ({
+  useCreateSubscription: () => ({
+    mutateAsync: (...args: unknown[]) => mockMutateAsync(...args),
+    isPending: false,
+  }),
+}));
+
+const selectedPlan = {
   planId: "plan-1",
   name: "Standard Plan",
   price: 25000,
   currency: "RWF",
   billingCycle: "Per month",
+  billingCycleId: "bc-1",
+  durationValue: 1,
+  durationUnit: "MONTH" as const,
+  description: "Test description",
 };
 
 const withPlan = {
   preloadedState: {
-    plans: { selectedPlanForCheckout: mockPlanData },
+    plans: {
+      planList: [],
+      planDetail: null,
+      selectedPlanForCheckout: selectedPlan,
+    },
   },
 };
 
 const withoutPlan = {
   preloadedState: {
-    plans: { selectedPlanForCheckout: null },
+    plans: {
+      planList: [],
+      planDetail: null,
+      selectedPlanForCheckout: null,
+    },
   },
 };
 
@@ -58,107 +79,65 @@ jest.mock("@kivunova/kivufrontendcommon", () => ({
   localizedPath: (path: string) => path,
   BRAND_COLOR: "#6f49c9",
   BRAND_HOVER: "#5b36b0",
-  PhoneCountryCodeMap: {
-    RW: { code: "+250", flag: "🇷🇼" },
-    UG: { code: "+256", flag: "🇺🇬" },
-    KE: { code: "+254", flag: "🇰🇪" },
+  isGraphQLHandledAlertError: () => false,
+  ALERT_BANNER_CODE: {
+    VALIDATION_ERROR: "VALIDATION_ERROR",
+    INTERNAL_ERROR: "INTERNAL_ERROR",
+    DUPLICATE_ERROR: "DUPLICATE_ERROR",
+    SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
   },
-  COUNTRY_CODE: {
-    RWANDA: "RW",
-    UGANDA: "UG",
-    KENYA: "KE",
-  },
-  ALERT_BANNER_CODE: { VALIDATION_ERROR: "VALIDATION_ERROR" },
   ALERT_BANNER_CODE_SEVERITY: { ERROR: "error" },
-  validatePhoneWithCountrySelection: jest.fn(() => true),
 }));
 
 describe("OrderSummary", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  describe("Rendering with plan data", () => {
-    it("renders page title", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(
-        screen.getByText("Review and Complete Subscription"),
-      ).toBeInTheDocument();
-    });
-
-    it("renders description", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(
-        screen.getByText(/Please review your subscription details/i),
-      ).toBeInTheDocument();
-    });
-
-    it("renders plan price", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      const priceElements = screen.getAllByText(/25,000/);
-      expect(priceElements.length).toBeGreaterThan(0);
-      const rwfElements = screen.getAllByText(/RWF/);
-      expect(rwfElements.length).toBeGreaterThan(0);
-    });
-
-    it("renders payment method selection", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(screen.getByText("Select Payment Method")).toBeInTheDocument();
-    });
-
-    it("renders MTN Momo as default payment method", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(screen.getByText("MTN Momo")).toBeInTheDocument();
-    });
-
-    it("renders all payment options", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(screen.getByText("MTN Momo")).toBeInTheDocument();
-      expect(screen.getByText("Airtel Money")).toBeInTheDocument();
-      expect(screen.getByText("Pay With Card")).toBeInTheDocument();
-      expect(screen.getByText("PayPal")).toBeInTheDocument();
+    mockMutateAsync.mockResolvedValue({
+      createSubscription: {
+        code: "OK",
+        subscriptionId: "sub-new",
+      },
     });
   });
 
-  describe("Payment method selection", () => {
-    it("shows phone input when MTN Momo is selected", async () => {
+  describe("With plan selected", () => {
+    it("renders page title and description", () => {
       renderWithProviders(<OrderSummary />, withPlan);
-      await waitFor(() => {
-        const phoneInputs = screen.getAllByPlaceholderText(/782484464/i);
-        expect(phoneInputs.length).toBeGreaterThan(0);
-      });
+      expect(screen.getByText("Review subscription")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /Your subscription will be created as pending—you can complete payment from Your subscriptions/i,
+        ),
+      ).toBeInTheDocument();
     });
 
-    it("shows phone input when Airtel Money is selected", async () => {
+    it("renders primary action button", () => {
+      renderWithProviders(<OrderSummary />, withPlan);
+      expect(
+        screen.getByRole("button", {
+          name: /Create subscription and continue/i,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it("creates subscription and navigates to subscriptions page", async () => {
       const user = userEvent.setup();
       renderWithProviders(<OrderSummary />, withPlan);
 
+      await user.click(
+        screen.getByRole("button", {
+          name: /Create subscription and continue/i,
+        }),
+      );
+
       await waitFor(() => {
-        const airtelOption = screen.getByLabelText(/Airtel Money/i);
-        expect(airtelOption).toBeInTheDocument();
+        expect(mockMutateAsync).toHaveBeenCalledWith({
+          planId: "plan-1",
+          billingCycleId: "bc-1",
+        });
       });
-
-      const airtelOption = screen.getByLabelText(/Airtel Money/i);
-      await user.click(airtelOption);
-
       await waitFor(() => {
-        const phoneInputs = screen.getAllByPlaceholderText(/782484464/i);
-        expect(phoneInputs.length).toBeGreaterThan(0);
-      });
-    });
-
-    it("shows card form when Pay With Card is selected", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<OrderSummary />, withPlan);
-
-      const cardOption = screen.getByLabelText(/Pay With Card/i);
-      await user.click(cardOption);
-
-      await waitFor(() => {
-        expect(screen.getByPlaceholderText(/Email/i)).toBeInTheDocument();
-        expect(
-          screen.getByPlaceholderText(/1234 1234 1234 1234/i),
-        ).toBeInTheDocument();
+        expect(mockUseNavigate).toHaveBeenCalledWith(ROUTE_SUBSCRIPTIONS);
       });
     });
   });
@@ -180,116 +159,15 @@ describe("OrderSummary", () => {
     });
   });
 
-  describe("Form validation", () => {
-    it("renders subscribe button", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(
-        screen.getByRole("button", { name: /subscribe/i }),
-      ).toBeInTheDocument();
-    });
-
-    it("renders subscribe button and allows clicking", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<OrderSummary />, withPlan);
-
-      const subscribeButton = screen.getByRole("button", {
-        name: /subscribe/i,
-      });
-      expect(subscribeButton).toBeInTheDocument();
-
-      await user.click(subscribeButton);
-
-      expect(subscribeButton).toBeInTheDocument();
-    });
-  });
-
   describe("Back navigation", () => {
     it("navigates back to plans when back button is clicked", async () => {
       const user = userEvent.setup();
       renderWithProviders(<OrderSummary />, withPlan);
 
-      const buttons = screen.getAllByRole("button");
-      const backButton = buttons.find((btn) => {
-        const icon = btn.querySelector("svg");
-        return icon !== null;
-      });
+      const backButton = screen.getByRole("button", { name: /back to plans/i });
+      await user.click(backButton);
 
-      if (backButton) {
-        await user.click(backButton);
-        expect(mockUseNavigate).toHaveBeenCalledWith(ROUTE_PLANS);
-      }
-    });
-  });
-
-  describe("Coupon functionality", () => {
-    it("renders coupon button", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(
-        screen.getByRole("button", { name: /I have a coupon/i }),
-      ).toBeInTheDocument();
-    });
-  });
-
-  describe("Payment method switching", () => {
-    it("clears errors when switching payment methods", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<OrderSummary />, withPlan);
-
-      const cardOption = screen.getByLabelText(/Pay With Card/i);
-      await user.click(cardOption);
-
-      await waitFor(() => {
-        const emailInput = screen.getByPlaceholderText(/Email/i);
-        expect(emailInput).toBeInTheDocument();
-      });
-
-      const mtnOption = screen.getByLabelText(/MTN Momo/i);
-      await user.click(mtnOption);
-
-      await waitFor(() => {
-        expect(
-          screen.queryByText(/Email is required/i),
-        ).not.toBeInTheDocument();
-      });
-    });
-
-    it("handles PayPal selection", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<OrderSummary />, withPlan);
-
-      const paypalOption = screen.getByLabelText(/PayPal/i);
-      await user.click(paypalOption);
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(/You will be redirected to PayPal/i),
-        ).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe("Subscription breakdown", () => {
-    it("displays subscription breakdown correctly", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      // Page title contains "Subscription"
-      expect(
-        screen.getByText("Review and Complete Subscription"),
-      ).toBeInTheDocument();
-      // "Then" and "billed every" are separate translated text nodes
-      expect(screen.getByText(/Then/i)).toBeInTheDocument();
-      expect(screen.getByText(/billed every/i)).toBeInTheDocument();
-      expect(screen.getAllByText(/25,000/).length).toBeGreaterThan(0);
-    });
-  });
-
-  describe("Footer links", () => {
-    it("renders footer with Terms and Privacy links", () => {
-      renderWithProviders(<OrderSummary />, withPlan);
-      expect(screen.getByText(/Secure payment/i)).toBeInTheDocument();
-      const termsLinks = screen.getAllByText(/Terms/i);
-      expect(termsLinks.length).toBeGreaterThan(0);
-      const privacyLinks = screen.getAllByText(/Privacy/i);
-      expect(privacyLinks.length).toBeGreaterThan(0);
+      expect(mockUseNavigate).toHaveBeenCalledWith(ROUTE_PLANS);
     });
   });
 });

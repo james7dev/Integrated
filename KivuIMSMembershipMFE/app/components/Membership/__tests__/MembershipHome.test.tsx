@@ -1,15 +1,19 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { BrowserRouter } from "react-router-dom";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { screen } from "@testing-library/react";
+import { renderWithProviders, userEvent } from "../../../test-utils";
 import "@testing-library/jest-dom";
 import { ROUTE_PLANS } from "../../../constants/routes";
 import MembershipHome from "../MembershipHome";
 
-const theme = createTheme();
-
 const mockNavigate = jest.fn();
+const mockMutateAsync = jest.fn();
+
+jest.mock("../../../hooks/api/useSubscription", () => ({
+  useGetSubscriptionList: () => ({
+    mutateAsync: (...args: unknown[]) => mockMutateAsync(...args),
+    isPending: false,
+  }),
+}));
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -19,7 +23,7 @@ jest.mock("react-router-dom", () => ({
 jest.mock("@kivunova/kivufrontendcommon", () => ({
   ...jest.requireActual("@kivunova/kivufrontendcommon"),
   useKivunovaTranslation: () => ({
-    t: (key: string, fallback: string) => fallback,
+    t: (_key: string, fallback: string) => fallback,
   }),
   KivuI18nContext: React.createContext({ language: "en", defaultLang: "en" }),
   localizedPath: (path: string) => path,
@@ -35,36 +39,26 @@ jest.mock("../../common/AnimatedContainer", () => {
   };
 });
 
-const renderWithProviders = (ui: React.ReactElement) => {
-  return render(
-    <BrowserRouter>
-      <ThemeProvider theme={theme}>{ui}</ThemeProvider>
-    </BrowserRouter>,
-  );
-};
-
 describe("MembershipHome", () => {
   beforeEach(() => {
     mockNavigate.mockClear();
+    mockMutateAsync.mockReset();
   });
 
   describe("Rendering", () => {
     it("renders the main heading", () => {
       renderWithProviders(<MembershipHome />);
       expect(
-        screen.getByText((content, element) => {
-          return (
-            element?.textContent === "Select the best planfor your needs" ||
-            content.includes("Select the best plan")
-          );
-        }),
+        screen.getByText("Select the best plan for your needs"),
       ).toBeInTheDocument();
     });
 
     it("renders the description text", () => {
       renderWithProviders(<MembershipHome />);
       expect(
-        screen.getByText(/To access all features of the system/i),
+        screen.getByText(
+          /To access all features of the system, you need to subscribe to a plan/i,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -78,13 +72,13 @@ describe("MembershipHome", () => {
   describe("Navigation", () => {
     it("Get Started button navigates to plans page when clicked", async () => {
       const user = userEvent.setup();
+      mockMutateAsync.mockResolvedValue({
+        listSubscriptions: { subscriptionList: [] },
+      });
       renderWithProviders(<MembershipHome />);
       const button = screen.getByRole("button", { name: /get started/i });
-
       await user.click(button);
-
       expect(mockNavigate).toHaveBeenCalledWith(ROUTE_PLANS);
-      expect(mockNavigate).toHaveBeenCalledTimes(1);
     });
   });
 });

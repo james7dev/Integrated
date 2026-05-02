@@ -4,33 +4,13 @@ import { renderWithProviders, userEvent } from "../../../test-utils";
 import "@testing-library/jest-dom";
 import ActivateSubscriptionModal from "../ActivateSubscriptionModal";
 
-// ─── Navigation ───────────────────────────────────────────────────────────────
-const mockNavigate = jest.fn();
+const mockStartCheckout = jest.fn();
 
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
-  useNavigate: () => mockNavigate,
-}));
-
-// ─── i18n / common ────────────────────────────────────────────────────────────
-jest.mock("@kivunova/kivufrontendcommon", () => ({
-  ...jest.requireActual("@kivunova/kivufrontendcommon"),
-  useKivunovaTranslation: () => ({
-    t: (_key: string, fallback: string, vars?: Record<string, string>) => {
-      if (!vars) return fallback;
-      return fallback.replace(
-        /\{\{(\w+)\}\}/g,
-        (_, k) => vars[k] ?? `{{${k}}}`,
-      );
-    },
+jest.mock("../../../hooks/useIremboSubscriptionPaymentFlow", () => ({
+  useIremboSubscriptionPaymentFlow: () => ({
+    startCheckout: mockStartCheckout,
+    isRunning: false,
   }),
-  KivuI18nContext: React.createContext({ language: "en", defaultLang: "en" }),
-  localizedPath: (path: string) => path,
-}));
-
-// ─── Routes ───────────────────────────────────────────────────────────────────
-jest.mock("../../../constants/routes", () => ({
-  ROUTE_ORDER_SUMMARY: "/order-summary",
 }));
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -57,10 +37,7 @@ const defaultProps = {
 
 /**
  * Matches a <p> element whose full text content (across all child nodes)
- * satisfies the given regex. Scoping to <p> prevents false matches on
- * ancestor containers (body, dialog, div) that also contain the text.
- * Needed because the description renders as text + <strong> + text,
- * which splits across multiple DOM nodes.
+ * satisfies the given regex.
  */
 const byFullText =
   (pattern: RegExp) => (_: string, element: Element | null) => {
@@ -72,10 +49,21 @@ const byFullText =
 describe("ActivateSubscriptionModal", () => {
   beforeEach(() => {
     mockOnClose.mockClear();
-    mockNavigate.mockClear();
+    mockStartCheckout.mockClear();
+    mockStartCheckout.mockImplementation(
+      async (
+        _id: string,
+        options?: {
+          onInvoiceReady?: () => void;
+          onCheckoutError?: (message: string) => void;
+        },
+      ) => {
+        options?.onInvoiceReady?.();
+        return true;
+      },
+    );
   });
 
-  // ── Rendering ──────────────────────────────────────────────────────────────
   describe("Rendering", () => {
     it("renders the modal title", () => {
       renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
@@ -115,17 +103,15 @@ describe("ActivateSubscriptionModal", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders the payment options description", () => {
+    it("describes the Irembo payment step", () => {
       renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
-      expect(
-        screen.getByText(/MTN Momo, Airtel Money, card, PayPal/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Irembo payment window/i)).toBeInTheDocument();
     });
 
-    it("renders Cancel and Continue to payment buttons", () => {
+    it("renders Cancel and Activate and pay buttons", () => {
       renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
       expect(screen.getByText("Cancel")).toBeInTheDocument();
-      expect(screen.getByText("Continue to payment")).toBeInTheDocument();
+      expect(screen.getByText("Activate and pay")).toBeInTheDocument();
     });
 
     it("does not render when open is false", () => {
@@ -138,7 +124,6 @@ describe("ActivateSubscriptionModal", () => {
     });
   });
 
-  // ── Interactions ───────────────────────────────────────────────────────────
   describe("Interactions", () => {
     it("calls onClose when Cancel is clicked", async () => {
       const user = userEvent.setup();
@@ -155,118 +140,58 @@ describe("ActivateSubscriptionModal", () => {
         expect(mockOnClose).toHaveBeenCalledTimes(1);
       });
     });
-  });
 
-  // ── Navigation ─────────────────────────────────────────────────────────────
-  describe("Navigation", () => {
-    it("calls onClose then navigates to order summary on Continue to payment", async () => {
+    it("calls startCheckout with subscription id and closes modal when invoice is ready", async () => {
       const user = userEvent.setup();
       renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
-      await user.click(screen.getByText("Continue to payment"));
-      expect(mockOnClose).toHaveBeenCalledTimes(1);
-      expect(mockNavigate).toHaveBeenCalledWith(
-        "/order-summary",
-        expect.objectContaining({
-          state: expect.objectContaining({ plan: expect.any(Object) }),
-        }),
-      );
-    });
-
-    it("navigates with the correct plan shape derived from the subscription", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
-      await user.click(screen.getByText("Continue to payment"));
-      expect(mockNavigate).toHaveBeenCalledWith("/order-summary", {
-        state: {
-          plan: {
-            planId: "plan-1",
-            name: "Premium Plan",
-            price: 9900,
-            currency: "RWF",
-            billingCycle: "MONTHLY",
-            billingCycleId: "cycle-1",
-            durationValue: undefined,
-            durationUnit: undefined,
-            description: undefined,
-          },
-        },
+      await user.click(screen.getByText("Activate and pay"));
+      await waitFor(() => {
+        expect(mockStartCheckout).toHaveBeenCalledWith(
+          "sub-1",
+          expect.objectContaining({
+            onInvoiceReady: expect.any(Function),
+            onCheckoutError: expect.any(Function),
+          }),
+        );
+        expect(mockOnClose).toHaveBeenCalledTimes(1);
       });
     });
 
-    it("uses planId as plan name when planName is absent", async () => {
+    it("does not call onClose when payment flow does not complete", async () => {
+      mockStartCheckout.mockImplementationOnce(async () => false);
       const user = userEvent.setup();
-      renderWithProviders(
-        <ActivateSubscriptionModal
-          {...defaultProps}
-          subscription={{ ...mockSubscription, planName: undefined }}
-        />,
-      );
-      await user.click(screen.getByText("Continue to payment"));
-      expect(mockNavigate).toHaveBeenCalledWith(
-        "/order-summary",
-        expect.objectContaining({
-          state: expect.objectContaining({
-            plan: expect.objectContaining({ name: "Plan plan-1" }),
+      renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
+      await user.click(screen.getByText("Activate and pay"));
+      await waitFor(() => {
+        expect(mockStartCheckout).toHaveBeenCalledWith(
+          "sub-1",
+          expect.objectContaining({
+            onInvoiceReady: expect.any(Function),
+            onCheckoutError: expect.any(Function),
           }),
-        }),
-      );
+        );
+      });
+      expect(mockOnClose).not.toHaveBeenCalled();
     });
 
-    it("defaults price to 0 when priceAmount is absent", async () => {
+    it("shows an error in the modal when checkout fails", async () => {
+      mockStartCheckout.mockImplementationOnce(
+        async (
+          _id: string,
+          options?: { onCheckoutError?: (message: string) => void },
+        ) => {
+          options?.onCheckoutError?.("Something went wrong, please try again.");
+          return false;
+        },
+      );
       const user = userEvent.setup();
-      renderWithProviders(
-        <ActivateSubscriptionModal
-          {...defaultProps}
-          subscription={{ ...mockSubscription, priceAmount: undefined }}
-        />,
-      );
-      await user.click(screen.getByText("Continue to payment"));
-      expect(mockNavigate).toHaveBeenCalledWith(
-        "/order-summary",
-        expect.objectContaining({
-          state: expect.objectContaining({
-            plan: expect.objectContaining({ price: 0 }),
-          }),
-        }),
-      );
-    });
-
-    it("defaults currency to RWF when priceCurrency is absent", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(
-        <ActivateSubscriptionModal
-          {...defaultProps}
-          subscription={{ ...mockSubscription, priceCurrency: undefined }}
-        />,
-      );
-      await user.click(screen.getByText("Continue to payment"));
-      expect(mockNavigate).toHaveBeenCalledWith(
-        "/order-summary",
-        expect.objectContaining({
-          state: expect.objectContaining({
-            plan: expect.objectContaining({ currency: "RWF" }),
-          }),
-        }),
-      );
-    });
-
-    it("defaults billingCycle to 'month' when billingCycleCode is absent", async () => {
-      const user = userEvent.setup();
-      renderWithProviders(
-        <ActivateSubscriptionModal
-          {...defaultProps}
-          subscription={{ ...mockSubscription, billingCycleCode: undefined }}
-        />,
-      );
-      await user.click(screen.getByText("Continue to payment"));
-      expect(mockNavigate).toHaveBeenCalledWith(
-        "/order-summary",
-        expect.objectContaining({
-          state: expect.objectContaining({
-            plan: expect.objectContaining({ billingCycle: "month" }),
-          }),
-        }),
-      );
+      renderWithProviders(<ActivateSubscriptionModal {...defaultProps} />);
+      await user.click(screen.getByText("Activate and pay"));
+      await waitFor(() => {
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          /Something went wrong, please try again/i,
+        );
+      });
     });
   });
 });

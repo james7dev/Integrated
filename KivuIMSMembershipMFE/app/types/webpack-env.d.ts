@@ -20,6 +20,13 @@ declare namespace NodeJS {
     readonly REACT_APP_COUNTRY_CODE?: string;
     readonly REACT_APP_STAGE?: string;
 
+    // IremboPay (membership checkout; loaded from .env.local / .env via Webpack)
+    readonly REACT_APP_IREMBOPAY_ENABLED?: string;
+    /** Merchant public key for IremboPay widget (IremboPay.initiate). */
+    readonly REACT_APP_IREMBOPAY_PUBLIC_KEY?: string;
+    /** Optional override for widget script CDN (sandbox vs production URLs from Irembo docs). */
+    readonly REACT_APP_IREMBOPAY_WIDGET_SCRIPT_URL?: string;
+
     // Build-time variables (automatically set by Webpack)
     readonly NODE_ENV: "development" | "production" | "test";
     readonly DEV?: string;

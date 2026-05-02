@@ -16,6 +16,7 @@ import {
   useKivunovaTranslation,
 } from "@kivunova/kivufrontendcommon";
 import { ROUTE_SUBSCRIPTIONS } from "../../constants/routes";
+import { dialogTitleCenterSx } from "../common/dialogTitleCenterSx";
 
 interface AlreadyHasSubscriptionModalProps {
   open: boolean;
@@ -39,7 +40,7 @@ const AlreadyHasSubscriptionModal: React.FC<
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
+      <DialogTitle sx={dialogTitleCenterSx}>
         <Typography variant="h6" fontWeight="bold">
           {t("already-has-subscription-modal-title", "Active subscription")}
         </Typography>

@@ -33,7 +33,7 @@ import FormModal, {
   formFieldSx,
   formSectionTitleSx
 } from "../common/FormModal/FormModal";
-import { unitFromItemBase } from "./utils/productItemUtils";
+import { unitFromItemBase, buildDefaultValues } from "./utils/productItemUtils";
 
 const EditProductItemModal: React.FC<EditProductItemModalProps> = ({
   open,
@@ -169,26 +169,6 @@ const EditProductItemModal: React.FC<EditProductItemModalProps> = ({
     }) as Yup.ObjectSchema<EditProductItemFormData>;
   }, [t]);
 
-  // ── Default values derived from item prop ─────────────────────────────────
-  const buildDefaultValues = (src: ProductItem): EditProductItemFormData => ({
-    variationName: src.variationName?.trim() ?? "",
-    lotNumber: src.lotNumber?.trim() ?? "",
-    purchasePrice: src.purchasePrice != null ? src.purchasePrice : undefined,
-    salesPrice:
-      (src.salesPrice ?? src.price) != null
-        ? (src.salesPrice ?? src.price)
-        : undefined,
-    minSalesPrice: src.minSalesPrice != null ? src.minSalesPrice : undefined,
-    weight: src.weight != null ? src.weight : undefined,
-    height: src.height != null ? src.height : undefined,
-    width: src.width != null ? src.width : undefined,
-    thickness: src.thickness != null ? src.thickness : undefined,
-    color: src.color?.trim() ?? "",
-    material: src.material?.trim() ?? "",
-    packagingType: src.packagingType?.trim() ?? "",
-    packSize: src.packSize?.trim() ?? ""
-  });
-
   // ── Form ──────────────────────────────────────────────────────────────────
   const {
     control,
@@ -242,10 +222,16 @@ const EditProductItemModal: React.FC<EditProductItemModalProps> = ({
 
   // ── Placeholder generation ────────────────────────────────────────────────
   const effectiveUnit = unitFromItemBase(item);
-  const unitDisplayLabel = getUnitLabel(effectiveUnit);
-  const purchasePricePlaceholder = getPurchasePricePlaceholder(effectiveUnit);
-  const salesPricePlaceholder = getSalesPricePlaceholder(effectiveUnit);
-  const minSalesPricePlaceholder = getMinSalesPricePlaceholder(effectiveUnit);
+  const unitDisplayLabel = getUnitLabel(effectiveUnit, t);
+  const purchasePricePlaceholder = getPurchasePricePlaceholder(
+    effectiveUnit,
+    t
+  );
+  const salesPricePlaceholder = getSalesPricePlaceholder(effectiveUnit, t);
+  const minSalesPricePlaceholder = getMinSalesPricePlaceholder(
+    effectiveUnit,
+    t
+  );
 
   // ── Render helpers ────────────────────────────────────────────────────────
 

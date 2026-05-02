@@ -4,17 +4,14 @@ import {
   Button,
   IconButton,
   TextField,
-  Typography,
+  Tooltip,
   useTheme,
   MenuItem
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import AddCircleOutlineRoundedIcon from "@mui/icons-material/AddCircleOutlineRounded";
 import AddIcon from "@mui/icons-material/Add";
-import FormModal, {
-  formFieldSx,
-  formSectionTitleSx
-} from "../common/FormModal/FormModal";
+import FormModal, { formFieldSx } from "../common/FormModal/FormModal";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useDispatch, useSelector } from "react-redux";
@@ -49,6 +46,7 @@ import {
 import { buildProductFormSchema } from "./utils/buildProductFormSchema";
 import { isUserCompanyAdmin } from "../../hooks/api/useProductItem";
 import QuickAddSupplierModal from "./QuickAddSupplierModal";
+import QuickAddCategoryModal from "./QuickAddCategoryModal";
 
 interface AddProductModalProps {
   open: boolean;
@@ -72,6 +70,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
   const userStoreId = String(userDetails?.storeId ?? "").trim();
 
   const [quickAddSupplierOpen, setQuickAddSupplierOpen] = useState(false);
+  const [quickAddCategoryOpen, setQuickAddCategoryOpen] = useState(false);
   const prevSupplierScopeRef = useRef("");
   /** Tracks last supplier fetch scope to clear Redux when company admin switches store. */
   const supplierFetchScopeRef = useRef("");
@@ -100,6 +99,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
   useEffect(() => {
     if (!open) {
       setQuickAddSupplierOpen(false);
+      setQuickAddCategoryOpen(false);
       return;
     }
     prevSupplierScopeRef.current = "";
@@ -340,6 +340,24 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
     supplierListPending ||
     (isCompanyAdmin && !supplierScopeStoreId);
 
+  const quickAddIconButtonSx = {
+    mt: 0.5,
+    border: `1px solid ${BRAND_COLOR}`,
+    borderRadius: 2,
+    color: BRAND_COLOR,
+    bgcolor: "background.paper",
+    "&:hover": {
+      borderColor: BRAND_HOVER,
+      bgcolor: BRAND_HOVER,
+      color: "#fff"
+    },
+    "&.Mui-disabled": {
+      borderColor: "divider",
+      color: "action.disabled",
+      bgcolor: "action.disabledBackground"
+    }
+  };
+
   return (
     <FormModal
       open={open}
@@ -352,7 +370,15 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
         />
       }
       footer={
-        <>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            gap: 2,
+            flexWrap: "wrap",
+            width: "100%"
+          }}
+        >
           <Button
             type="button"
             variant="outlined"
@@ -392,7 +418,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
           >
             {t("add-product-add-product", "Add Product")}
           </LoadingButton>
-        </>
+        </Box>
       }
     >
       <Box
@@ -400,12 +426,8 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
         id="add-product-form"
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
       >
-        {/* ── Required ──────────────────────────────────────────────────────── */}
-        <Typography component="span" sx={formSectionTitleSx}>
-          {t("add-product-section-required", "Required Information")}
-        </Typography>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {renderField(
             "name",
@@ -450,38 +472,83 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
               )}
             />
           )}
+          <Box
+            sx={{
+              display: "flex",
+              gap: 1,
+              alignItems: "flex-start",
+              width: "100%"
+            }}
+          >
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Controller
+                name="categoryId"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    fullWidth
+                    size={matchMD ? "small" : "medium"}
+                    label={t("add-product-category", "Category*")}
+                    error={!!errors.categoryId}
+                    helperText={errors.categoryId?.message}
+                    disabled={isLoading}
+                    sx={formFieldSx}
+                    data-testid="add-product-category-select"
+                  >
+                    <MenuItem value="">
+                      {t("add-product-select-category", "Select category")}
+                    </MenuItem>
+                    {getLeafCategories(categoryList).map((c) => (
+                      <MenuItem key={c.id} value={c.id}>
+                        {c.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+            </Box>
+            <Tooltip
+              title={t(
+                "add-product-add-category-tooltip",
+                "Click to add new category"
+              )}
+            >
+              <Box
+                component="span"
+                sx={{
+                  display: "inline-flex",
+                  alignSelf: "flex-start",
+                  mt: 0.5
+                }}
+              >
+                <IconButton
+                  onClick={() => setQuickAddCategoryOpen(true)}
+                  disabled={isLoading}
+                  aria-label={t("add-product-add-category", "Add new category")}
+                  sx={{ ...quickAddIconButtonSx, mt: 0 }}
+                >
+                  <AddIcon />
+                </IconButton>
+              </Box>
+            </Tooltip>
+          </Box>
+          {renderField(
+            "brandName",
+            t("add-product-brand-name", "Brand Name*"),
+            "e.g. KivuNova"
+          )}
         </Box>
 
-        {/* ── Additional ────────────────────────────────────────────────────── */}
-        <Typography component="span" sx={{ ...formSectionTitleSx, mt: 3 }}>
-          {t("add-product-section-additional", "Additional Information")}
-        </Typography>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-            gap: 2,
-            alignItems: "start"
-          }}
-        >
-          {isCompanyAdmin && !supplierScopeStoreId ? (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ gridColumn: { sm: "span 2" } }}
-            >
-              {t(
-                "add-product-select-store-for-suppliers",
-                "Select a store to load suppliers for this product."
-              )}
-            </Typography>
-          ) : (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {!(isCompanyAdmin && !supplierScopeStoreId) && (
             <Box
               sx={{
                 display: "flex",
                 gap: 1,
                 alignItems: "flex-start",
-                gridColumn: { xs: "span 1", sm: "span 1" }
+                width: "100%"
               }}
             >
               <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -514,38 +581,16 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
                 />
               </Box>
               <IconButton
-                color="primary"
                 onClick={() => setQuickAddSupplierOpen(true)}
                 disabled={supplierPickerDisabled}
                 aria-label={t("add-product-add-supplier", "Add new supplier")}
-                sx={{ mt: 0.5 }}
+                sx={quickAddIconButtonSx}
               >
                 <AddIcon />
               </IconButton>
             </Box>
           )}
-          {renderSelectField(
-            "categoryId",
-            t("add-product-category", "Category*"),
-            [
-              {
-                value: "",
-                label: t("add-product-select-category", "Select category")
-              },
-              ...getLeafCategories(categoryList).map((c) => ({
-                value: c.id,
-                label: c.name
-              }))
-            ]
-          )}
           {renderBaseUnitField()}
-          {renderField(
-            "brandName",
-            t("add-product-brand-name", "Brand Name*"),
-            t("add-product-brand-placeholder", "e.g. KivuNova")
-          )}
-        </Box>
-        <Box sx={{ maxWidth: { sm: "50%" } }}>
           {renderBooleanField(
             "isPartialSellingAllowed",
             t(
@@ -556,10 +601,6 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
           )}
         </Box>
 
-        {/* ── Description ───────────────────────────────────────────────────── */}
-        <Typography component="span" sx={{ ...formSectionTitleSx, mt: 3 }}>
-          {t("add-product-section-description", "Description")}
-        </Typography>
         {renderField(
           "description",
           t("add-product-description", "Description*"),
@@ -581,6 +622,19 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
           onSupplierCreated={(s) => {
             setValue("supplierId", s.id, { shouldValidate: true });
             setQuickAddSupplierOpen(false);
+          }}
+        />
+      ) : null}
+      {quickAddCategoryOpen ? (
+        <QuickAddCategoryModal
+          open={quickAddCategoryOpen}
+          onClose={() => setQuickAddCategoryOpen(false)}
+          onCategoryCreated={async ({ id }) => {
+            await getCategoryList
+              .mutateAsync({ status: CATEGORY_STATUS.ACTIVE })
+              .catch(() => {});
+            setValue("categoryId", id, { shouldValidate: true });
+            setQuickAddCategoryOpen(false);
           }}
         />
       ) : null}

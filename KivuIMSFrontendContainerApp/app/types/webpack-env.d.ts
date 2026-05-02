@@ -35,6 +35,8 @@ declare namespace NodeJS {
     readonly REACT_APP_MFE_PORT_5174_URL?: string;
     readonly REACT_APP_MFE_PORT_5175_URL?: string;
 
+    readonly REACT_APP_SHOW_FIRST_VISIT_DIALOG?: string;
+
     // Build-time variables (automatically set by Webpack)
     readonly NODE_ENV: "development" | "production" | "test";
     readonly DEV?: string;

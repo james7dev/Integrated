@@ -16,7 +16,10 @@ import {
   KivuI18nContext,
   localizedPath,
   PAGE_PORTAL_DASHBOARD,
-  PORTAL_PREFIX
+  PAGE_ROUTE_MEMBERSHIP_PLANS,
+  PAGE_ROUTE_MEMBERSHIP_SUBSCRIPTIONS,
+  PORTAL_PREFIX,
+  useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
 import LanguageSelector from "../LanguageSelector/LanguageSelector";
 import CustomProgressBar from "../common/CustomProgressBar/CustomProgressBar";
@@ -37,6 +40,7 @@ const Topbar: React.FC<TopbarProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useKivunovaTranslation();
   const { language, defaultLang } = useContext(KivuI18nContext) || {};
   const pageTitle =
     location.pathname.split("/").filter(Boolean).pop() || "Home";
@@ -50,6 +54,38 @@ const Topbar: React.FC<TopbarProps> = ({
           defaultLang
         )
       : `${PORTAL_PREFIX}`;
+
+  const membershipPlansPath =
+    language && defaultLang
+      ? localizedPath(PAGE_ROUTE_MEMBERSHIP_PLANS, language, defaultLang)
+      : `/${PAGE_ROUTE_MEMBERSHIP_PLANS}`;
+  const membershipSubscriptionsPath =
+    language && defaultLang
+      ? localizedPath(
+          PAGE_ROUTE_MEMBERSHIP_SUBSCRIPTIONS,
+          language,
+          defaultLang
+        )
+      : `/${PAGE_ROUTE_MEMBERSHIP_SUBSCRIPTIONS}`;
+
+  const onMembershipPlans = location.pathname.includes(
+    `/${PAGE_ROUTE_MEMBERSHIP_PLANS}`
+  );
+  const onMembershipSubscriptions = location.pathname.includes(
+    `/${PAGE_ROUTE_MEMBERSHIP_SUBSCRIPTIONS}`
+  );
+
+  const navButtonSx = (active: boolean) => ({
+    color: active ? "primary.main" : "text.primary",
+    textTransform: "none" as const,
+    fontWeight: active ? 700 : 600,
+    minWidth: "auto",
+    px: { xs: 1, sm: 1.5 },
+    borderBottom: active ? "2px solid" : "2px solid transparent",
+    borderColor: active ? "primary.main" : "transparent",
+    borderRadius: 0,
+    "&:hover": { backgroundColor: "action.hover" }
+  });
 
   return (
     <AppBar
@@ -75,7 +111,15 @@ const Topbar: React.FC<TopbarProps> = ({
         }}
       >
         {!isAuthFlow && isMembership && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: { xs: 0.25, sm: 1 },
+              flexWrap: "wrap",
+              rowGap: 0.5
+            }}
+          >
             <Button
               startIcon={<DashboardIcon fontSize="small" />}
               onClick={() => navigate(portalPath)}
@@ -88,6 +132,20 @@ const Topbar: React.FC<TopbarProps> = ({
               }}
             >
               Back to portal
+            </Button>
+            <Button
+              size="small"
+              onClick={() => navigate(membershipPlansPath)}
+              sx={navButtonSx(onMembershipPlans)}
+            >
+              {t("membership-nav-plans", "Plans")}
+            </Button>
+            <Button
+              size="small"
+              onClick={() => navigate(membershipSubscriptionsPath)}
+              sx={navButtonSx(onMembershipSubscriptions)}
+            >
+              {t("membership-nav-subscriptions", "Subscriptions")}
             </Button>
           </Box>
         )}

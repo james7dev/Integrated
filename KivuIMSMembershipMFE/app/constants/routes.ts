@@ -16,7 +16,7 @@ export const ROUTE_DEF_SUBSCRIPTION_DETAIL = "subscriptions/:subscriptionId";
 export const ROUTE_DEF_PAYMENTS = "payments";
 export const ROUTE_DEF_PAYMENT_DETAIL = "payments/:paymentId";
 export const ROUTE_DEF_ORDER_SUMMARY = "order-summary";
-export const ROUTE_DEF_CHECKOUT = "checkout";
+export const ROUTE_DEF_CHECKOUT = "checkout/:subscriptionId";
 export const ROUTE_DEF_SUCCESS = "success";
 
 // Absolute paths for navigation (use with navigate())
@@ -35,3 +35,5 @@ export const getSubscriptionDetailPath = (subscriptionId: string) =>
   `${MEMBERSHIP_BASE}/subscriptions/${subscriptionId}`;
 export const getPaymentDetailPath = (paymentId: string) =>
   `${MEMBERSHIP_BASE}/payments/${paymentId}`;
+export const getCheckoutPath = (subscriptionId: string) =>
+  `${MEMBERSHIP_BASE}/checkout/${subscriptionId}`;

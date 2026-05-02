@@ -91,6 +91,12 @@ const FormModal: React.FC<FormModalProps> = ({
         {...(dataTestId && { "data-testid": dataTestId })}
         sx={{
           maxWidth: maxWidthValue,
+          /**
+           * `.modal-styles` adds padding on all sides; footer already uses vertical padding,
+           * so keeping default modal bottom padding stacks ~48px under the buttons vs ~16px
+           * above the divider — strip outer bottom padding when a footer is shown.
+           */
+          ...(footer ? { pb: 0 } : {}),
           ...BoxSx
         }}
       >
@@ -147,8 +153,9 @@ const FormModal: React.FC<FormModalProps> = ({
               display: "flex",
               flexDirection: matchMD ? "column" : "row",
               gap: matchMD ? 1 : 2,
-              p: matchMD ? 2 : 3,
-              pt: matchMD ? 1.5 : 2,
+              px: matchMD ? 2 : 3,
+              pt: 3,
+              pb: 2,
               borderTop: "1px solid",
               borderColor: "divider",
               flexShrink: 0,

@@ -13,6 +13,8 @@ const LanguageLayout: React.FC = () => {
   const { lang } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const showFirstVisitDialog =
+    process.env.REACT_APP_SHOW_FIRST_VISIT_DIALOG === "true";
 
   const i18nContext = useContext(KivuI18nContext);
   const setLanguage = i18nContext?.setLanguage;
@@ -70,8 +72,7 @@ const LanguageLayout: React.FC = () => {
         {
           pathname: normalizedPath,
           search: location.search,
-          hash: location.hash,
-          state: location.state
+          hash: location.hash
         },
         { replace: true }
       );
@@ -87,7 +88,7 @@ const LanguageLayout: React.FC = () => {
 
   return (
     <>
-      <FirstVisitDownloadDialog />
+      {showFirstVisitDialog && <FirstVisitDownloadDialog />}
       <Outlet />
     </>
   );

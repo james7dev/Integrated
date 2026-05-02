@@ -219,7 +219,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                   error={!!errors.parentId}
                   disabled={isLoading}
                 >
-                  <InputLabel id="add-category-parent-label">
+                  <InputLabel id="add-category-parent-label" shrink>
                     {t("parent-category", "Parent Category")}
                   </InputLabel>
                   <Select

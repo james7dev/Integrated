@@ -1,22 +1,48 @@
 import React, { useContext } from "react";
 import { Box, Typography, Container, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { ROUTE_PLANS } from "../../constants/routes";
+import { useSelector } from "react-redux";
+import { ROUTE_PLANS, ROUTE_SUBSCRIPTIONS } from "../../constants/routes";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 import AnimatedContainer from "../common/AnimatedContainer";
 import {
+  BRAND_COLOR,
+  BRAND_HOVER,
   KivuI18nContext,
   localizedPath,
   useKivunovaTranslation,
 } from "@kivunova/kivufrontendcommon";
+import { useGetSubscriptionList } from "../../hooks/api/useSubscription";
+import type { RootState } from "../../store/store";
+import { isKnownNonManagerRole } from "../../Utils/membershipRoleUtils";
 
 const MembershipHome: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useKivunovaTranslation();
   const { language, defaultLang } = useContext(KivuI18nContext) || {};
+  const role = useSelector((state: RootState) => state.user.userDetails?.role);
+  const getSubscriptionListMutation = useGetSubscriptionList();
 
-  const handleGetStarted = () => {
-    navigate(localizedPath(ROUTE_PLANS, language, defaultLang));
+  const handleGetStarted = async () => {
+    if (isKnownNonManagerRole(role)) {
+      navigate(localizedPath(ROUTE_PLANS, language, defaultLang));
+      return;
+    }
+
+    try {
+      const res = await getSubscriptionListMutation.mutateAsync({});
+      const list = res.listSubscriptions.subscriptionList ?? [];
+      const hasActiveSubscription = list.some((sub) => sub.status === "ACTIVE");
+      navigate(
+        localizedPath(
+          hasActiveSubscription ? ROUTE_SUBSCRIPTIONS : ROUTE_PLANS,
+          language,
+          defaultLang,
+        ),
+      );
+    } catch {
+      navigate(localizedPath(ROUTE_PLANS, language, defaultLang));
+    }
   };
 
   return (
@@ -154,7 +180,7 @@ const MembershipHome: React.FC = () => {
                     variant="contained"
                     onClick={handleGetStarted}
                     sx={{
-                      backgroundColor: "#936DAE",
+                      backgroundColor: BRAND_COLOR,
                       color: "white",
                       border: "none",
                       py: 2,
@@ -166,7 +192,7 @@ const MembershipHome: React.FC = () => {
                       letterSpacing: "0.05em",
                       boxShadow: "0 4px 15px rgba(147, 109, 174, 0.4)",
                       "&:hover": {
-                        backgroundColor: "#A682C0",
+                        backgroundColor: BRAND_HOVER,
                         transform: "translateY(-3px)",
                         boxShadow: "0 10px 25px rgba(147, 109, 174, 0.5)",
                       },

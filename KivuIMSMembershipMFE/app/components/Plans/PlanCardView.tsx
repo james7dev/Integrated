@@ -28,6 +28,8 @@ interface PlanCardViewProps {
     included: boolean;
   }>;
   onSelect?: (planId: string) => void;
+  /** Visually disabled; onClick still fires so parent can show an explanation modal */
+  planSelectionBlocked?: boolean;
   isPopular?: boolean;
   color?: "blue" | "purple" | "pink";
 }
@@ -39,6 +41,7 @@ const PlanCardView: React.FC<PlanCardViewProps> = ({
   billingCycle = "",
   features = [],
   onSelect,
+  planSelectionBlocked = false,
   isPopular = false,
   color = "blue",
 }) => {
@@ -209,18 +212,24 @@ const PlanCardView: React.FC<PlanCardViewProps> = ({
           variant="contained"
           onClick={() => onSelect && onSelect(plan.planId)}
           data-testid="select-plan-btn"
+          aria-disabled={planSelectionBlocked}
           sx={{
-            background: gradient,
+            background: planSelectionBlocked
+              ? "linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.32) 100%)"
+              : gradient,
             color: "white",
             py: 1.5,
             borderRadius: 2,
             fontWeight: "bold",
             fontSize: "0.875rem",
+            cursor: planSelectionBlocked ? "not-allowed" : "pointer",
+            opacity: planSelectionBlocked ? 0.88 : 1,
             "&:hover": {
-              opacity: 0.9,
-              transform: "scale(1.02)",
+              opacity: planSelectionBlocked ? 0.92 : 0.9,
+              transform: planSelectionBlocked ? "none" : "scale(1.02)",
             },
             transition: "all 0.3s ease",
+            boxShadow: planSelectionBlocked ? "none" : undefined,
           }}
         >
           {t("plan-card-select-plan", "Select plan")}

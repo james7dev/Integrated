@@ -20,6 +20,15 @@ jest.mock("@kivunova/kivufrontendcommon", () => ({
   localizedPath: (path: string) => path,
 }));
 
+jest.mock("../../../hooks/api/useSubscription", () => ({
+  useGetSubscriptionList: () => ({
+    mutateAsync: jest.fn().mockResolvedValue({
+      listSubscriptions: { subscriptionList: [] },
+    }),
+    isPending: false,
+  }),
+}));
+
 jest.mock("../../common/AnimatedContainer", () => {
   return function AnimatedContainer({
     children,

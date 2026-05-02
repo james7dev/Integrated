@@ -14,8 +14,9 @@ import PlanListView from "./components/Plans/PlanListView";
 import SubscriptionView from "./components/Subscriptions/SubscriptionView";
 import PaymentList from "./components/Payments/PaymentList";
 import OrderSummary from "./components/Checkout/OrderSummary";
-import PaymentOptions from "./components/Checkout/PaymentOptions";
+import CheckoutOrchestrator from "./components/Checkout/CheckoutOrchestrator";
 import SubscriptionSuccess from "./components/Checkout/SubscriptionSuccess";
+import MembershipRoleGate from "./components/Membership/MembershipRoleGate";
 
 /**
  * MembershipManagementMFE Remote Entry Point
@@ -30,12 +31,54 @@ const RemoteEntry = () => {
   return (
     <Routes>
       <Route path={ROUTE_DEF_HOME} element={<MembershipHome />} />
-      <Route path={ROUTE_DEF_PLANS} element={<PlanListView />} />
-      <Route path={ROUTE_DEF_SUBSCRIPTIONS} element={<SubscriptionView />} />
-      <Route path={ROUTE_DEF_PAYMENTS} element={<PaymentList />} />
-      <Route path={ROUTE_DEF_ORDER_SUMMARY} element={<OrderSummary />} />
-      <Route path={ROUTE_DEF_CHECKOUT} element={<PaymentOptions />} />
-      <Route path={ROUTE_DEF_SUCCESS} element={<SubscriptionSuccess />} />
+      <Route
+        path={ROUTE_DEF_PLANS}
+        element={
+          <MembershipRoleGate>
+            <PlanListView />
+          </MembershipRoleGate>
+        }
+      />
+      <Route
+        path={ROUTE_DEF_SUBSCRIPTIONS}
+        element={
+          <MembershipRoleGate>
+            <SubscriptionView />
+          </MembershipRoleGate>
+        }
+      />
+      <Route
+        path={ROUTE_DEF_PAYMENTS}
+        element={
+          <MembershipRoleGate>
+            <PaymentList />
+          </MembershipRoleGate>
+        }
+      />
+      <Route
+        path={ROUTE_DEF_ORDER_SUMMARY}
+        element={
+          <MembershipRoleGate>
+            <OrderSummary />
+          </MembershipRoleGate>
+        }
+      />
+      <Route
+        path={ROUTE_DEF_CHECKOUT}
+        element={
+          <MembershipRoleGate>
+            <CheckoutOrchestrator />
+          </MembershipRoleGate>
+        }
+      />
+      <Route
+        path={ROUTE_DEF_SUCCESS}
+        element={
+          <MembershipRoleGate>
+            <SubscriptionSuccess />
+          </MembershipRoleGate>
+        }
+      />
     </Routes>
   );
 };

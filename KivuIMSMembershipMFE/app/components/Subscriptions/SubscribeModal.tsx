@@ -31,6 +31,7 @@ import { useGetPlanList } from "../../hooks/api/usePlan";
 import { useGetBillingCycleList } from "../../hooks/api/useBillingCycle";
 import { useCreateSubscription } from "../../hooks/api/useSubscription";
 import type { RootState } from "../../store/store";
+import { dialogTitleCenterSx } from "../common/dialogTitleCenterSx";
 import ContactCompanyAdminModal from "./ContactCompanyAdminModal";
 import AlreadyHasSubscriptionModal from "./AlreadyHasSubscriptionModal";
 
@@ -120,7 +121,7 @@ const SubscribeModal: React.FC<SubscribeModalProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>
+      <DialogTitle sx={dialogTitleCenterSx}>
         <Typography variant="h6" fontWeight="bold">
           {t("subscribe-modal-title", "Subscribe to a Plan")}
         </Typography>

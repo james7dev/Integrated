@@ -1,22 +1,23 @@
-import React, { useContext } from "react";
+import React from "react";
 import {
+  Alert,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   Button,
   Typography,
+  Box,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import LoadingButton from "@mui/lab/LoadingButton";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
-  KivuI18nContext,
-  localizedPath,
   useKivunovaTranslation,
 } from "@kivunova/kivufrontendcommon";
-import { ROUTE_ORDER_SUMMARY } from "../../constants/routes";
+import { useIremboSubscriptionPaymentFlow } from "../../hooks/useIremboSubscriptionPaymentFlow";
 import type { Subscription } from "../../Graphql/types/subscription";
+import { dialogTitleCenterSx } from "../common/dialogTitleCenterSx";
 
 interface ActivateSubscriptionModalProps {
   open: boolean;
@@ -24,35 +25,26 @@ interface ActivateSubscriptionModalProps {
   subscription: Subscription;
 }
 
-/** Build plan data for Order Summary from a pending subscription. */
-function planDataFromSubscription(subscription: Subscription) {
-  return {
-    planId: subscription.planId,
-    name: subscription.planName || `Plan ${subscription.planId}`,
-    price: subscription.priceAmount ?? 0,
-    currency: subscription.priceCurrency ?? "RWF",
-    billingCycle: subscription.billingCycleCode || "month",
-    billingCycleId: subscription.billingCycleId,
-    durationValue: undefined as number | undefined,
-    durationUnit: undefined as "DAY" | "MONTH" | undefined,
-    description: undefined as string | undefined,
-  };
-}
-
 const ActivateSubscriptionModal: React.FC<ActivateSubscriptionModalProps> = ({
   open,
   onClose,
   subscription,
 }) => {
-  const navigate = useNavigate();
   const { t } = useKivunovaTranslation();
-  const { language, defaultLang } = useContext(KivuI18nContext) || {};
+  const { startCheckout, isRunning } = useIremboSubscriptionPaymentFlow();
+  const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
 
-  const handleContinueToPayment = () => {
-    const plan = planDataFromSubscription(subscription);
-    onClose();
-    navigate(localizedPath(ROUTE_ORDER_SUMMARY, language, defaultLang), {
-      state: { plan },
+  React.useEffect(() => {
+    if (!open) {
+      setCheckoutError(null);
+    }
+  }, [open]);
+
+  const handleActivateAndPay = async () => {
+    setCheckoutError(null);
+    await startCheckout(subscription.subscriptionId, {
+      onInvoiceReady: onClose,
+      onCheckoutError: setCheckoutError,
     });
   };
 
@@ -68,39 +60,85 @@ const ActivateSubscriptionModal: React.FC<ActivateSubscriptionModalProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        <Typography variant="h6" fontWeight="bold">
+      <DialogTitle sx={{ ...dialogTitleCenterSx, pb: 1 }}>
+        <Typography variant="h5" fontWeight="bold">
           {t("subscription-activate-title", "Activate subscription")}
         </Typography>
       </DialogTitle>
-      <DialogContent>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-          {before}
-          <strong>{planName}</strong>
-          {after}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {t(
-            "subscription-activate-payment-options",
-            "You will see the same payment options as on the order summary page (MTN Momo, Airtel Money, card, PayPal).",
-          )}
-        </Typography>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose} color="inherit">
-          {t("cancel", "Cancel")}
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handleContinueToPayment}
+      <DialogContent sx={{ px: { xs: 3, sm: 4 }, pb: 2 }}>
+        {checkoutError ? (
+          <Alert severity="error" sx={{ mb: 2 }} role="alert">
+            {checkoutError}
+          </Alert>
+        ) : null}
+        <Box
           sx={{
-            backgroundColor: BRAND_COLOR,
-            "&:hover": { backgroundColor: BRAND_HOVER },
-            fontWeight: "bold",
+            borderRadius: 2,
+            bgcolor: "rgba(0,0,0,0.02)",
+            border: "1px solid rgba(0,0,0,0.08)",
+            p: 2.25,
           }}
         >
-          {t("subscription-continue-to-payment", "Continue to payment")}
+          <Typography
+            variant="body1"
+            color="text.primary"
+            sx={{ mb: 1.25, textAlign: "center" }}
+          >
+            {before}
+            <strong>{planName}</strong>
+            {after}
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ textAlign: "center" }}
+          >
+            {t(
+              "subscription-activate-payment-options",
+              "The Irembo payment window will open so you can complete payment for this subscription.",
+            )}
+          </Typography>
+        </Box>
+      </DialogContent>
+      <DialogActions
+        sx={{
+          px: { xs: 3, sm: 4 },
+          pb: 3,
+          pt: 1,
+          justifyContent: "center",
+          gap: 1.25,
+        }}
+      >
+        <Button
+          onClick={onClose}
+          color="inherit"
+          sx={{ minWidth: 120, fontWeight: 600 }}
+        >
+          {t("cancel", "Cancel")}
         </Button>
+        <LoadingButton
+          variant="contained"
+          loading={isRunning}
+          onClick={() => void handleActivateAndPay()}
+          sx={{
+            backgroundColor: BRAND_COLOR,
+            color: "white",
+            "&:hover": {
+              backgroundColor: BRAND_HOVER,
+              transform: "translateY(-1px)",
+              boxShadow: "0 8px 20px rgba(147, 109, 174, 0.35)",
+            },
+            fontWeight: "bold",
+            minWidth: 220,
+            borderRadius: 2,
+            textTransform: "uppercase",
+            letterSpacing: "0.02em",
+            boxShadow: "0 4px 12px rgba(147, 109, 174, 0.3)",
+            transition: "all 0.2s ease",
+          }}
+        >
+          {t("subscription-activate-and-pay", "Activate and pay")}
+        </LoadingButton>
       </DialogActions>
     </Dialog>
   );

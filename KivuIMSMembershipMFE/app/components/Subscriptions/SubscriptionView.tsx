@@ -1,10 +1,8 @@
-import React, { useContext, useEffect, useState } from "react";
-import { Box, Typography, Container, Button } from "@mui/material";
+import React, { useContext, useEffect, useMemo } from "react";
+import { Box, Typography, Container, Button, Paper } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import type { Subscription } from "../../Graphql/types/subscription";
 import SubscriptionCard from "./SubscriptionCard";
-import SubscribeModal from "./SubscribeModal";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
@@ -16,6 +14,22 @@ import { ROUTE_PLANS } from "../../constants/routes";
 import AnimatedContainer from "../common/AnimatedContainer";
 import { useGetSubscriptionList } from "../../hooks/api/useSubscription";
 import type { RootState } from "../../store/store";
+import { planBundleForSubscription } from "./subscriptionPlanBundle";
+
+/** Order within non-active bucket: cancelled-style statuses before expired, etc. */
+const PAST_STATUS_SORT_ORDER: Record<string, number> = {
+  CANCELLED: 0,
+  EXPIRED: 1,
+  PAST_DUE: 2,
+};
+
+/** Same row when space allows; wrap stays centered. flex-grow 0 keeps cards grouped */
+const subscriptionCardRowWrapSx = {
+  display: "flex",
+  flex: { xs: "0 1 100%", sm: "0 1 300px", md: "0 1 320px" },
+  maxWidth: { xs: "100%", sm: 420 },
+  minWidth: { xs: "100%", sm: 260 },
+} as const;
 
 const SubscriptionView: React.FC = () => {
   const navigate = useNavigate();
@@ -24,7 +38,6 @@ const SubscriptionView: React.FC = () => {
   const { subscriptionList } = useSelector(
     (state: RootState) => state.subscriptions,
   );
-  const [openSubscribeModal, setOpenSubscribeModal] = useState(false);
 
   const getSubscriptionListMutation = useGetSubscriptionList();
 
@@ -32,13 +45,46 @@ const SubscriptionView: React.FC = () => {
     getSubscriptionListMutation.mutateAsync({}).catch(() => {});
   }, []);
 
-  const subscriptions: Subscription[] = subscriptionList ?? [];
-
-  const activeSubscriptions = subscriptions.filter(
-    (sub) => sub.status === "ACTIVE",
+  const subscriptions = useMemo(
+    () => subscriptionList ?? [],
+    [subscriptionList],
   );
-  const pastSubscriptions = subscriptions.filter(
-    (sub) => sub.status !== "ACTIVE",
+
+  const activeSubscriptions = useMemo(
+    () =>
+      subscriptions
+        .filter((sub) => sub.status === "ACTIVE")
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        ),
+    [subscriptions],
+  );
+  const pendingSorted = useMemo(() => {
+    return subscriptions
+      .filter((sub) => sub.status === "PENDING")
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+  }, [subscriptions]);
+
+  const pastSubscriptions = useMemo(() => {
+    return subscriptions
+      .filter((sub) => sub.status !== "ACTIVE" && sub.status !== "PENDING")
+      .sort((a, b) => {
+        const ao = PAST_STATUS_SORT_ORDER[a.status] ?? 50;
+        const bo = PAST_STATUS_SORT_ORDER[b.status] ?? 50;
+        if (ao !== bo) return ao - bo;
+        return (
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        );
+      });
+  }, [subscriptions]);
+
+  const subscriptionsInDisplayOrder = useMemo(
+    () => [...activeSubscriptions, ...pendingSorted, ...pastSubscriptions],
+    [activeSubscriptions, pendingSorted, pastSubscriptions],
   );
 
   return (
@@ -131,7 +177,7 @@ const SubscriptionView: React.FC = () => {
                   textShadow: "0 2px 10px rgba(0,0,0,0.2)",
                 }}
               >
-                {t("subscription-view-title", "My Subscription")}
+                {t("subscription-view-title", "Your subscriptions")}
               </Typography>
               <Typography
                 variant="h6"
@@ -151,189 +197,101 @@ const SubscriptionView: React.FC = () => {
           </AnimatedContainer>
         </Box>
 
-        {/* Active Subscriptions */}
-        {activeSubscriptions.length > 0 && (
-          <Box
-            sx={{
-              mb: 6,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <Typography
-              variant="h5"
-              fontWeight="bold"
-              sx={{
-                mb: 3,
-                textAlign: "center",
-                color: "white",
-                textShadow: "0 2px 10px rgba(0,0,0,0.2)",
-              }}
-            >
-              {t("subscription-current-section", "Current subscription")}
-            </Typography>
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 4,
-                justifyContent: "center",
-                width: "100%",
-              }}
-            >
-              {activeSubscriptions.map((subscription) => {
-                let planName = "Standard plan";
-                let features: Array<{ name: string; included: boolean }> = [];
-
-                if (subscription.priceAmount === 0) {
-                  planName = "Free tier";
-                  features = [
-                    { name: "Product Management", included: true },
-                    { name: "Item Level Tracking", included: false },
-                    { name: "QR Code Scanning", included: false },
-                    { name: "Basic Reporting", included: true },
-                    { name: "Advanced Analytics", included: false },
-                    { name: "Multi-Store Support", included: false },
-                  ];
-                } else if (subscription.priceAmount === 25000) {
-                  planName = "Standard plan";
-                  features = [
-                    { name: "Product Management", included: true },
-                    { name: "Item Level Tracking", included: true },
-                    { name: "QR Code Scanning", included: false },
-                    { name: "Basic Reporting", included: true },
-                    { name: "Advanced Analytics", included: false },
-                    { name: "Multi-Store Support", included: true },
-                  ];
-                } else if (subscription.priceAmount === 30000) {
-                  planName = "Premium plan";
-                  features = [
-                    { name: "Product Management", included: true },
-                    { name: "Item Level Tracking", included: true },
-                    { name: "QR Code Scanning", included: true },
-                    { name: "Basic Reporting", included: true },
-                    { name: "Advanced Analytics", included: true },
-                    { name: "Multi-Store Support", included: true },
-                  ];
-                }
-
-                const isPrimary =
-                  subscription.priceAmount === 25000 &&
-                  subscription.status === "ACTIVE";
-
-                return (
-                  <Box
-                    key={subscription.subscriptionId}
+        {activeSubscriptions.length === 0 &&
+          pendingSorted.length === 0 &&
+          pastSubscriptions.length > 0 && (
+            <Box sx={{ maxWidth: 640, mx: "auto", mb: 4, textAlign: "center" }}>
+              <AnimatedContainer
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              >
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    borderRadius: 2,
+                    background: "rgba(255, 255, 255, 0.95)",
+                    backdropFilter: "blur(8px)",
+                  }}
+                >
+                  <Typography variant="body1" fontWeight={600} sx={{ mb: 1.5 }}>
+                    {t(
+                      "subscription-no-active-title",
+                      "You do not have an active subscription",
+                    )}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 2.5 }}
+                  >
+                    {t(
+                      "subscription-no-active-description",
+                      "Choose a plan to restore access to subscription features.",
+                    )}
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    onClick={() =>
+                      navigate(
+                        localizedPath(ROUTE_PLANS, language, defaultLang),
+                      )
+                    }
                     sx={{
-                      display: "flex",
-                      width: {
-                        xs: "100%",
-                        sm: "calc(50% - 16px)",
-                        lg: "calc(33.333% - 22px)",
-                      },
-                      maxWidth: { xs: "100%", sm: "none", lg: "400px" },
+                      backgroundColor: BRAND_COLOR,
+                      "&:hover": { backgroundColor: BRAND_HOVER },
+                      py: 1.25,
+                      px: 4,
+                      borderRadius: 2,
+                      fontWeight: "bold",
                     }}
                   >
-                    <SubscriptionCard
-                      subscription={subscription}
-                      planName={planName}
-                      isPrimary={isPrimary}
-                      features={features}
-                      onCancel={(sub) => {
-                        console.log("Cancel subscription:", sub.subscriptionId);
-                      }}
-                    />
-                  </Box>
-                );
-              })}
+                    {t("subscription-choose-plan-button", "Choose a plan")}
+                  </Button>
+                </Paper>
+              </AnimatedContainer>
             </Box>
-          </Box>
-        )}
+          )}
 
-        {/* Past Subscriptions */}
-        {pastSubscriptions.length > 0 && (
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <Typography
-              variant="h5"
-              fontWeight="bold"
-              sx={{
-                mb: 3,
-                textAlign: "center",
-                color: "white",
-                textShadow: "0 2px 10px rgba(0,0,0,0.2)",
-              }}
-            >
-              {t("subscription-previous-section", "Previous subscriptions")}
-            </Typography>
+        {/* All subscriptions: sorted active → pending → cancelled; one centered wrapping row */}
+        {subscriptionsInDisplayOrder.length > 0 && (
+          <Box sx={{ mb: 6, width: "100%" }}>
             <Box
               sx={{
                 display: "flex",
                 flexWrap: "wrap",
-                gap: 4,
+                gap: 3,
                 justifyContent: "center",
+                alignItems: "stretch",
                 width: "100%",
               }}
             >
-              {pastSubscriptions.map((subscription) => {
-                let planName = "Standard plan";
-                let features: Array<{ name: string; included: boolean }> = [];
-
-                if (subscription.priceAmount === 0) {
-                  planName = "Free tier";
-                  features = [
-                    { name: "Product Management", included: true },
-                    { name: "Item Level Tracking", included: false },
-                    { name: "QR Code Scanning", included: false },
-                    { name: "Basic Reporting", included: true },
-                    { name: "Advanced Analytics", included: false },
-                    { name: "Multi-Store Support", included: false },
-                  ];
-                } else if (subscription.priceAmount === 25000) {
-                  planName = "Standard plan";
-                  features = [
-                    { name: "Product Management", included: true },
-                    { name: "Item Level Tracking", included: true },
-                    { name: "QR Code Scanning", included: false },
-                    { name: "Basic Reporting", included: true },
-                    { name: "Advanced Analytics", included: false },
-                    { name: "Multi-Store Support", included: true },
-                  ];
-                } else if (subscription.priceAmount === 30000) {
-                  planName = "Premium plan";
-                  features = [
-                    { name: "Product Management", included: true },
-                    { name: "Item Level Tracking", included: true },
-                    { name: "QR Code Scanning", included: true },
-                    { name: "Basic Reporting", included: true },
-                    { name: "Advanced Analytics", included: true },
-                    { name: "Multi-Store Support", included: true },
-                  ];
-                }
+              {subscriptionsInDisplayOrder.map((subscription) => {
+                const { planName, features, isPrimary } =
+                  planBundleForSubscription(subscription);
+                const allowCancel =
+                  subscription.status === "ACTIVE" ||
+                  subscription.status === "PENDING";
 
                 return (
                   <Box
                     key={subscription.subscriptionId}
-                    sx={{
-                      display: "flex",
-                      width: {
-                        xs: "100%",
-                        sm: "calc(50% - 16px)",
-                        lg: "calc(33.333% - 22px)",
-                      },
-                      maxWidth: { xs: "100%", sm: "none", lg: "400px" },
-                    }}
+                    sx={{ ...subscriptionCardRowWrapSx }}
                   >
                     <SubscriptionCard
                       subscription={subscription}
                       planName={planName}
                       features={features}
+                      isPrimary={isPrimary}
+                      onCancel={
+                        allowCancel
+                          ? () =>
+                              getSubscriptionListMutation
+                                .mutateAsync({})
+                                .catch(() => {})
+                          : undefined
+                      }
                     />
                   </Box>
                 );
@@ -343,56 +301,49 @@ const SubscriptionView: React.FC = () => {
         )}
 
         {/* No Subscriptions */}
-        {activeSubscriptions.length === 0 && pastSubscriptions.length === 0 && (
-          <Box
-            sx={{
-              textAlign: "center",
-              py: 8,
-              bgcolor: "background.paper",
-              borderRadius: 3,
-              boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-              mb: 6,
-            }}
-          >
-            <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
-              {t("subscription-empty-title", "No subscriptions")}
-            </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-              {t(
-                "subscription-empty-description",
-                "Subscribe to a plan to unlock all features",
-              )}
-            </Typography>
-            <Button
-              variant="contained"
-              onClick={() =>
-                navigate(localizedPath(ROUTE_PLANS, language, defaultLang))
-              }
+        {activeSubscriptions.length === 0 &&
+          pendingSorted.length === 0 &&
+          pastSubscriptions.length === 0 && (
+            <Box
               sx={{
-                backgroundColor: BRAND_COLOR,
-                "&:hover": {
-                  backgroundColor: BRAND_HOVER,
-                },
-                py: 1.5,
-                px: 4,
-                borderRadius: 2,
-                fontWeight: "bold",
+                textAlign: "center",
+                py: 8,
+                bgcolor: "background.paper",
+                borderRadius: 3,
+                boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
+                mb: 6,
               }}
             >
-              {t("subscription-browse-plans-button", "Browse plans")}
-            </Button>
-          </Box>
-        )}
+              <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
+                {t("subscription-empty-title", "No subscriptions")}
+              </Typography>
+              <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+                {t(
+                  "subscription-empty-description",
+                  "Subscribe to a plan to unlock all features",
+                )}
+              </Typography>
+              <Button
+                variant="contained"
+                onClick={() =>
+                  navigate(localizedPath(ROUTE_PLANS, language, defaultLang))
+                }
+                sx={{
+                  backgroundColor: BRAND_COLOR,
+                  "&:hover": {
+                    backgroundColor: BRAND_HOVER,
+                  },
+                  py: 1.5,
+                  px: 4,
+                  borderRadius: 2,
+                  fontWeight: "bold",
+                }}
+              >
+                {t("subscription-browse-plans-button", "Browse plans")}
+              </Button>
+            </Box>
+          )}
       </Container>
-
-      {/* Subscribe Modal */}
-      <SubscribeModal
-        open={openSubscribeModal}
-        onClose={() => setOpenSubscribeModal(false)}
-        onSuccess={() =>
-          getSubscriptionListMutation.mutateAsync({}).catch(() => {})
-        }
-      />
     </Box>
   );
 };

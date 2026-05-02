@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
   Box,
@@ -12,6 +12,7 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
+  CircularProgress,
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -26,18 +27,17 @@ import {
 } from "@kivunova/kivufrontendcommon";
 import { ROUTE_SUBSCRIPTIONS } from "../../constants/routes";
 import type { RootState } from "../../store/store";
-import { setSelectedPlanForCheckout } from "../../store/slices/planSlice";
+import {
+  setSelectedPlanForCheckout,
+  type SelectedPlanForCheckout,
+} from "../../store/slices/planSlice";
 import AnimatedContainer from "../common/AnimatedContainer";
+import { usePollMembershipPayment } from "../../hooks/api/usePayment";
 
-interface PlanData {
-  planId: string;
-  name: string;
-  price: number;
-  currency: string;
-  billingCycle: string;
-  description?: string;
-  durationValue?: number;
-  durationUnit?: "DAY" | "MONTH";
+interface SuccessLocationState {
+  paymentId?: string;
+  subscriptionId?: string;
+  awaitingPayment?: boolean;
 }
 
 const formatSubscriptionDate = (date: Date): string =>
@@ -63,6 +63,7 @@ const addBillingDuration = (
 
 const SubscriptionSuccess: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useKivunovaTranslation();
   const { language, defaultLang } = useContext(KivuI18nContext) || {};
   const dispatch = useDispatch();
@@ -70,7 +71,38 @@ const SubscriptionSuccess: React.FC = () => {
     (state: RootState) => state.plans.selectedPlanForCheckout,
   );
 
-  const planData: PlanData | null = selectedPlanFromRedux ?? null;
+  const planData: SelectedPlanForCheckout | null =
+    selectedPlanFromRedux ?? null;
+
+  const successState = location.state as SuccessLocationState | null;
+  const paymentIdFromNav = successState?.paymentId;
+  const awaitingPayment =
+    Boolean(successState?.awaitingPayment) && Boolean(paymentIdFromNav);
+
+  const { data: paymentPoll, isLoading: paymentPollLoading } =
+    usePollMembershipPayment(paymentIdFromNav, awaitingPayment);
+
+  const iremboPhase:
+    | "off"
+    | "loading"
+    | "pending"
+    | "failed"
+    | "complete"
+    | "poll_error" = (() => {
+    if (!awaitingPayment) return "off";
+    if (!paymentPoll && paymentPollLoading) return "loading";
+    if (!paymentPoll) return "loading";
+    const c = paymentPoll.getPayment?.code;
+    if (c !== "OK") return "poll_error";
+    const s = paymentPoll.getPayment?.payment?.paymentStatus;
+    if (s === "COMPLETED") return "complete";
+    if (s === "FAILED") return "failed";
+    return "pending";
+  })();
+
+  const showFullSuccess = iremboPhase === "off" || iremboPhase === "complete";
+  const showWaiting = iremboPhase === "loading" || iremboPhase === "pending";
+  const showFailure = iremboPhase === "failed" || iremboPhase === "poll_error";
 
   // Clear Redux when leaving the success page so we don't leave stale data for the next flow
   useEffect(() => {
@@ -194,18 +226,33 @@ const SubscriptionSuccess: React.FC = () => {
                     width: 100,
                     height: 100,
                     borderRadius: "50%",
-                    background:
-                      "linear-gradient(135deg, #4caf50 0%, #45a049 100%)",
+                    background: showFailure
+                      ? "linear-gradient(135deg, #e53935 0%, #c62828 100%)"
+                      : showWaiting
+                        ? "linear-gradient(135deg, #ff9800 0%, #f57c00 100%)"
+                        : "linear-gradient(135deg, #4caf50 0%, #45a049 100%)",
                     mb: 3,
-                    boxShadow: "0 8px 24px rgba(76, 175, 80, 0.3)",
+                    boxShadow: showFailure
+                      ? "0 8px 24px rgba(229, 57, 53, 0.3)"
+                      : showWaiting
+                        ? "0 8px 24px rgba(255, 152, 0, 0.35)"
+                        : "0 8px 24px rgba(76, 175, 80, 0.3)",
                   }}
                 >
-                  <CheckCircleIcon
-                    sx={{
-                      fontSize: 60,
-                      color: "white",
-                    }}
-                  />
+                  {showWaiting ? (
+                    <CircularProgress size={48} sx={{ color: "white" }} />
+                  ) : showFailure ? (
+                    <Typography sx={{ fontSize: 48, color: "white" }}>
+                      !
+                    </Typography>
+                  ) : (
+                    <CheckCircleIcon
+                      sx={{
+                        fontSize: 60,
+                        color: "white",
+                      }}
+                    />
+                  )}
                 </Box>
               </AnimatedContainer>
 
@@ -225,7 +272,20 @@ const SubscriptionSuccess: React.FC = () => {
                   textShadow: "0 2px 10px rgba(0,0,0,0.1)",
                 }}
               >
-                {t("subscription-success-title", "Subscription successful!")}
+                {showWaiting
+                  ? t(
+                      "subscription-success-waiting-title",
+                      "Waiting for payment confirmation",
+                    )
+                  : showFailure
+                    ? t(
+                        "subscription-success-failed-title",
+                        "Payment could not be confirmed",
+                      )
+                    : t(
+                        "subscription-success-title",
+                        "Subscription successful!",
+                      )}
               </Typography>
               <Typography
                 variant="h6"
@@ -237,17 +297,29 @@ const SubscriptionSuccess: React.FC = () => {
                   mb: 1,
                 }}
               >
-                {t(
-                  "subscription-success-subtitle",
-                  "Your subscription has been activated",
-                )}
+                {showWaiting
+                  ? t(
+                      "subscription-success-waiting-subtitle",
+                      "Complete the prompt on your phone or finish paying in the checkout tab. This page updates automatically.",
+                    )
+                  : showFailure
+                    ? t(
+                        "subscription-success-failed-subtitle",
+                        "If you were charged, contact support. You can retry from the plans page.",
+                      )
+                    : t(
+                        "subscription-success-subtitle",
+                        "Your subscription has been activated",
+                      )}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {t(
-                  "subscription-success-thank-you",
-                  "Thank you for subscribing. You now have access to all premium features.",
-                )}
-              </Typography>
+              {showFullSuccess && (
+                <Typography variant="body2" color="text.secondary">
+                  {t(
+                    "subscription-success-thank-you",
+                    "Thank you for subscribing. You now have access to all premium features.",
+                  )}
+                </Typography>
+              )}
             </Box>
 
             <Divider sx={{ my: 4 }} />
@@ -333,17 +405,33 @@ const SubscriptionSuccess: React.FC = () => {
                         "subscription-success-detail-status",
                         "Status",
                       )}
-                      secondary={t(
-                        "subscription-success-detail-status-active",
-                        "Active",
-                      )}
+                      secondary={
+                        showWaiting
+                          ? t(
+                              "subscription-success-detail-status-pending",
+                              "Payment pending",
+                            )
+                          : showFailure
+                            ? t(
+                                "subscription-success-detail-status-failed",
+                                "Payment failed",
+                              )
+                            : t(
+                                "subscription-success-detail-status-active",
+                                "Active",
+                              )
+                      }
                       primaryTypographyProps={{
                         fontWeight: "medium",
                         color: "text.secondary",
                       }}
                       secondaryTypographyProps={{
                         fontWeight: "bold",
-                        color: "success.main",
+                        color: showWaiting
+                          ? "warning.main"
+                          : showFailure
+                            ? "error.main"
+                            : "success.main",
                       }}
                     />
                   </ListItem>
@@ -386,72 +474,73 @@ const SubscriptionSuccess: React.FC = () => {
 
             <Divider sx={{ my: 4 }} />
 
-            {/* Next Steps */}
-            <Box sx={{ mb: 4 }}>
-              <Typography
-                variant="h6"
-                fontWeight="bold"
-                sx={{ mb: 2, color: "text.primary" }}
-              >
-                {t("subscription-success-whats-next", "What's next?")}
-              </Typography>
-              <List>
-                <ListItem sx={{ px: 0, py: 1 }}>
-                  <ListItemIcon>
-                    <CheckCircleIcon sx={{ color: "success.main" }} />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={t(
-                      "subscription-success-next-access-primary",
-                      "Access your subscription",
-                    )}
-                    secondary={t(
-                      "subscription-success-next-access-secondary",
-                      "View and manage your subscription from the subscriptions page",
-                    )}
-                    primaryTypographyProps={{
-                      fontWeight: "medium",
-                    }}
-                  />
-                </ListItem>
-                <ListItem sx={{ px: 0, py: 1 }}>
-                  <ListItemIcon>
-                    <CheckCircleIcon sx={{ color: "success.main" }} />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={t(
-                      "subscription-success-next-explore-primary",
-                      "Explore premium features",
-                    )}
-                    secondary={t(
-                      "subscription-success-next-explore-secondary",
-                      "Start using all the premium features included in your plan",
-                    )}
-                    primaryTypographyProps={{
-                      fontWeight: "medium",
-                    }}
-                  />
-                </ListItem>
-                <ListItem sx={{ px: 0, py: 1 }}>
-                  <ListItemIcon>
-                    <CheckCircleIcon sx={{ color: "success.main" }} />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={t(
-                      "subscription-success-next-support-primary",
-                      "Get support",
-                    )}
-                    secondary={t(
-                      "subscription-success-next-support-secondary",
-                      "Contact our support team if you need any assistance",
-                    )}
-                    primaryTypographyProps={{
-                      fontWeight: "medium",
-                    }}
-                  />
-                </ListItem>
-              </List>
-            </Box>
+            {showFullSuccess && (
+              <Box sx={{ mb: 4 }}>
+                <Typography
+                  variant="h6"
+                  fontWeight="bold"
+                  sx={{ mb: 2, color: "text.primary" }}
+                >
+                  {t("subscription-success-whats-next", "What's next?")}
+                </Typography>
+                <List>
+                  <ListItem sx={{ px: 0, py: 1 }}>
+                    <ListItemIcon>
+                      <CheckCircleIcon sx={{ color: "success.main" }} />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={t(
+                        "subscription-success-next-access-primary",
+                        "Access your subscription",
+                      )}
+                      secondary={t(
+                        "subscription-success-next-access-secondary",
+                        "View and manage your subscription from the subscriptions page",
+                      )}
+                      primaryTypographyProps={{
+                        fontWeight: "medium",
+                      }}
+                    />
+                  </ListItem>
+                  <ListItem sx={{ px: 0, py: 1 }}>
+                    <ListItemIcon>
+                      <CheckCircleIcon sx={{ color: "success.main" }} />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={t(
+                        "subscription-success-next-explore-primary",
+                        "Explore premium features",
+                      )}
+                      secondary={t(
+                        "subscription-success-next-explore-secondary",
+                        "Start using all the premium features included in your plan",
+                      )}
+                      primaryTypographyProps={{
+                        fontWeight: "medium",
+                      }}
+                    />
+                  </ListItem>
+                  <ListItem sx={{ px: 0, py: 1 }}>
+                    <ListItemIcon>
+                      <CheckCircleIcon sx={{ color: "success.main" }} />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={t(
+                        "subscription-success-next-support-primary",
+                        "Get support",
+                      )}
+                      secondary={t(
+                        "subscription-success-next-support-secondary",
+                        "Contact our support team if you need any assistance",
+                      )}
+                      primaryTypographyProps={{
+                        fontWeight: "medium",
+                      }}
+                    />
+                  </ListItem>
+                </List>
+              </Box>
+            )}
 
             {/* Action Buttons */}
             <Box

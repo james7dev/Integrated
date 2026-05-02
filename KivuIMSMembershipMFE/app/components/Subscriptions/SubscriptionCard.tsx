@@ -162,7 +162,7 @@ const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
           <Typography
             variant="h4"
             fontWeight="bold"
-            sx={{ mb: 1, fontSize: "15px" }}
+            sx={{ mb: 1, fontSize: "1.25rem", lineHeight: 1.25 }}
           >
             {displayName}
           </Typography>
@@ -340,20 +340,31 @@ const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
             </Box>
           )}
           {subscription.status === "PENDING" && (
-            <Button
-              fullWidth
-              variant="contained"
-              onClick={() => setOpenActivateModal(true)}
-              sx={{
-                backgroundColor: BRAND_COLOR,
-                "&:hover": { backgroundColor: BRAND_HOVER },
-                py: 1.5,
-                borderRadius: 2,
-                fontWeight: "bold",
-              }}
-            >
-              {t("subscription-card-activate-button", "Activate")}
-            </Button>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                onClick={() => setOpenActivateModal(true)}
+                sx={{
+                  backgroundColor: BRAND_COLOR,
+                  "&:hover": { backgroundColor: BRAND_HOVER },
+                  py: 1.5,
+                  borderRadius: 2,
+                  fontWeight: "bold",
+                }}
+              >
+                {t("subscription-card-activate-button", "Activate")}
+              </Button>
+              <Button
+                fullWidth
+                variant="outlined"
+                color="error"
+                onClick={() => setOpenCancelModal(true)}
+                sx={{ py: 1.5, borderRadius: 2, fontWeight: "bold" }}
+              >
+                {t("subscription-card-cancel-button", "Cancel")}
+              </Button>
+            </Box>
           )}
           {subscription.status === "EXPIRED" && (
             <Button
@@ -378,11 +389,12 @@ const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
         onClose={() => setOpenActivateModal(false)}
         subscription={subscription}
       />
-      {onCancel && (
+      {(onCancel || subscription.status === "PENDING") && (
         <CancelSubscriptionModal
           open={openCancelModal}
           onClose={() => setOpenCancelModal(false)}
           subscription={subscription}
+          onSuccess={() => onCancel?.(subscription)}
         />
       )}
     </>

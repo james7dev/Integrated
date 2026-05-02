@@ -18,6 +18,7 @@ import {
 } from "@kivunova/kivufrontendcommon";
 import { PlanFormData } from "./types/planTypes";
 import { useCreatePlan } from "../../hooks/api/usePlan";
+import { dialogTitleCenterSx } from "../common/dialogTitleCenterSx";
 
 interface AddPlanModalProps {
   open: boolean;
@@ -61,7 +62,7 @@ const AddPlanModal: React.FC<AddPlanModalProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
+      <DialogTitle sx={dialogTitleCenterSx}>
         <Typography variant="h6" fontWeight="bold">
           {t("plan-create-title", "Create New Plan")}
         </Typography>
