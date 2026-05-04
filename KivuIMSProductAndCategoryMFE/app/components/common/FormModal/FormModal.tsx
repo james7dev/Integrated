@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, IconButton, Modal, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useTheme } from "@mui/material/styles";
 
 export interface FormModalProps {
@@ -73,7 +73,7 @@ const FormModal: React.FC<FormModalProps> = ({
   dataTestId
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const maxWidthValue =
     typeof maxWidth === "number"

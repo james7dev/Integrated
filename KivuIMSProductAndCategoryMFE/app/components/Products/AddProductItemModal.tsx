@@ -15,7 +15,7 @@ import {
 } from "@kivunova/kivufrontendcommon";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { Product, ProductItemFormData } from "./types/products";
 import { SellingMode } from "./enums/sellingMode";
 import { Unit } from "./enums/unit";
@@ -307,7 +307,7 @@ const AddProductItemModal: React.FC<AddProductItemModalProps> = ({
   productCatalogStoreId
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const { setAlert } = useContext(AlertBannerContext);
   const userDetails = useSelector((s: RootState) => s.user.userDetails);

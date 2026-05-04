@@ -1,16 +1,15 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  Box,
+import { Box,
   Button,
   Typography,
   useTheme,
-  useMediaQuery,
+  ,
   Alert,
   Popover,
   Chip,
-  Stack
-} from "@mui/material";
+  Stack } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { useGetCategoryList } from "../../hooks/api/useCategory";
@@ -39,7 +38,7 @@ const CategoryList: React.FC = () => {
   const userDetails = useSelector((state: RootState) => state.user.userDetails);
   const getCategoryListMutation = useGetCategoryList();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [search, setSearch] = useState("");
   const [openAddModal, setOpenAddModal] = useState(false);

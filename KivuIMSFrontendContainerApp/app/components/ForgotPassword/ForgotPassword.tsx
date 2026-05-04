@@ -13,6 +13,7 @@ import {
 import { PAGE_ROUTE_LOGIN } from "@kivunova/kivufrontendcommon";
 import { forgotPasswordSchema } from "./constants/forgotPasswordYupSchema";
 import { linkButtonSx } from "../common/constants/buttonStyles";
+import { copyrightText } from "../common/responsive";
 import useForgotPassword from "../../hooks/api/useForgotPassword";
 import { AlertBannerContext } from "@kivunova/kivufrontendcommon";
 import { ForgotPasswordData } from "./types/forgotPasswordTypes";
@@ -229,7 +230,7 @@ const ForgotOtpForm: React.FC<{
           mt: 4
         }}
       >
-        <Typography variant="caption">© kivunova 2025</Typography>
+        <Typography variant="caption">{copyrightText("kivunova", 2024)}</Typography>
       </Box>
     </Box>
   );

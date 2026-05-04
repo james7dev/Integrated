@@ -32,7 +32,7 @@ import {
   UNIT_DISPLAY_LABELS,
   SELLING_MODE_DISPLAY_LABELS
 } from "./constants/displayLabels";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { SellingMode } from "./enums/sellingMode";
 import { RootState } from "../../store/store";
 import { resetSupplierList } from "../../store/slices/supplierSlice";
@@ -60,7 +60,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({ open, onClose }) => {
     useGetSupplierList();
   const getCategoryList = useGetCategoryList();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const { setAlert } = useContext(AlertBannerContext);
 

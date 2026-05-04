@@ -18,8 +18,7 @@ import {
   PhoneCountryCodeMap,
   isValidPhoneNumberForCountry
 } from "@kivunova/kivufrontendcommon";
-import {
-  Box,
+import { Box,
   FormControl,
   FormHelperText,
   InputLabel,
@@ -29,8 +28,8 @@ import {
   TextField,
   Typography,
   useTheme,
-  useMediaQuery
-} from "@mui/material";
+ } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import React, { useState, useCallback, useContext } from "react";
 import { CountryCode } from "libphonenumber-js";
 
@@ -49,7 +48,7 @@ const StoreInfoForm: React.FC<StoreInfoFormProps> = ({
 }) => {
   const { t } = useKivunovaTranslation();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { countryCode: envCountryCode } = useContext(KivuEnvConfigContext);
 
   // Default phone country code from env (current country); fallback to first available key

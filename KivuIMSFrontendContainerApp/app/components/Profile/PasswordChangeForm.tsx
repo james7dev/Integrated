@@ -27,16 +27,15 @@ import {
   BRAND_DISABLED
 } from "@kivunova/kivufrontendcommon";
 import { PasswordFormData } from "./types/profileTypes";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { useNavigate } from "react-router-dom";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { PORTAL_PREFIX } from "@kivunova/kivufrontendcommon";
 import PasswordVisibilityAdornment from "../common/PasswordVisibilityAdornment/PasswordVisibilityAdornment";
 
 const PasswordChangeForm: React.FC = () => {
   const { t } = useKivunovaTranslation();
   const changePassword = useChangePassword();
-  const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isCompact, spacing } = useResponsive();
   const { language, defaultLang } = useContext(KivuI18nContext);
   const navigate = useNavigate();
 
@@ -119,7 +118,7 @@ const PasswordChangeForm: React.FC = () => {
             width: "100%",
             borderRadius: 3,
             boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-            p: { xs: 2, sm: 3 }
+            p: spacing.p
           }}
         >
           <CardContent>
@@ -154,7 +153,7 @@ const PasswordChangeForm: React.FC = () => {
                 flexDirection: "column",
                 pt: 3,
                 gap: 3,
-                width: matchMD ? "100%" : "50%",
+                width: isCompact ? "100%" : "50%",
                 margin: "auto"
               }}
             >
@@ -230,7 +229,7 @@ const PasswordChangeForm: React.FC = () => {
                 )}
               />
 
-              <Box sx={{ display: "flex", gap: 2, mt: 2 }}>
+              <PageActionBar sx={{ mt: 2 }} fullWidth>
                 <LoadingButton
                   type="submit"
                   variant="contained"
@@ -238,7 +237,6 @@ const PasswordChangeForm: React.FC = () => {
                   data-testid="profile-password-submit"
                   sx={{
                     flex: 1,
-                    mt: { xs: 2, sm: 0 },
                     textTransform: "none",
                     borderRadius: 2,
                     backgroundColor: BRAND_COLOR,
@@ -257,7 +255,6 @@ const PasswordChangeForm: React.FC = () => {
                   disabled={changePassword.isPending}
                   sx={{
                     flex: 1,
-                    mt: { xs: 2, sm: 0 },
                     textTransform: "none",
                     borderRadius: 2,
                     backgroundColor: "white",
@@ -268,7 +265,7 @@ const PasswordChangeForm: React.FC = () => {
                 >
                   {t("reset-form", "Reset")}
                 </Button>
-              </Box>
+              </PageActionBar>
             </Box>
           </CardContent>
         </Card>

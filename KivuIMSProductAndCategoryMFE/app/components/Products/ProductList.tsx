@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Box, Pagination, Popover } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useTheme } from "@mui/material/styles";
 import {
   PAGE_PORTAL_INVENTORY_PRODUCT_DETAIL,
@@ -43,7 +43,7 @@ const ProductList: React.FC = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const { language, defaultLang } = useContext(KivuI18nContext) || {};
   const userDetails = useSelector((state: RootState) => state.user.userDetails);

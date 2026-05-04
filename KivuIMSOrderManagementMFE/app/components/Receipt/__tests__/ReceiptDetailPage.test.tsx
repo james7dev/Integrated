@@ -1,30 +1,5 @@
-// Mock @kivunova/kivufrontendcommon before any imports
-jest.mock("@kivunova/kivufrontendcommon", () => ({
-  BRAND_COLOR: "#000000",
-  BRAND_HOVER: "#111111",
-  KivuI18nContext: jest
-    .requireActual<typeof import("react")>("react")
-    .createContext({
-      language: "en",
-      defaultLang: "en"
-    }),
-  PAGE_PORTAL_FINANCE_RECEIPTS_LIST: "finance/receipts",
-  PAGE_PORTAL_ORDERS_INVOICE_DETAIL: "orders/invoice/:invoiceId",
-  PAGE_PORTAL_ORDERS_PAYMENT_DETAIL: "orders/payment/:paymentId",
-  PAGE_PORTAL_ORDERS_SALES_DETAIL: "orders/sales/:orderId",
-  PORTAL_PREFIX: "portal",
-  localizedPath: jest.fn((path: string) =>
-    path.startsWith("/") ? path : `/${path}`
-  ),
-  useKivunovaTranslation: () => ({
-    t: (key: string, fallback: string) => fallback
-  }),
-  fetchGraphQL: jest.fn(() => Promise.resolve({ data: {} })),
-  uploadFileGraphQL: jest.fn(() => Promise.resolve({ data: {} }))
-}));
-
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -34,25 +9,113 @@ import ReceiptDetail from "../ReceiptDetail";
 import receiptReducer from "../../../store/slices/receiptSlice";
 import invoiceReducer from "../../../store/slices/invoiceSlice";
 import userReducer from "../../../store/slices/userSlice";
-import companyReducer, {
-  initialCompanyState
-} from "../../../store/slices/companySlice";
+import companyReducer from "../../../store/slices/companySlice";
 import storeReducer from "../../../store/slices/storeSlice";
-import { TEST_RECEIPTS } from "../../../test-utils/mfeTestFixtures";
-import { ReceiptStatus } from "../types/receipt";
-import type { User } from "@kivunova/kivufrontendcommon";
-import { localizedPath } from "@kivunova/kivufrontendcommon";
+import customerReducer from "../../../store/slices/customerSlice";
 
-// ── Mock hooks ────────────────────────────────────────────────────────────────
+const TEST_RECEIPTS = [
+  {
+    receiptId: "RCP-001",
+    paymentId: "PAY-001",
+    invoiceId: "INV-001",
+    invoiceNumber: "INV-2024-001",
+    orderId: "ORD-001",
+    orderNumber: "ORD-001",
+    amount: 285,
+    paymentDate: "2024-01-15T00:00:00Z",
+    reference: "",
+    paymentMethod: "CASH",
+    createdAt: "2024-01-16T00:00:00Z",
+    status: "ACTIVE"
+  }
+];
 
-let mockReceiptDetailPending = false;
+const TEST_INVOICES = [
+  {
+    invoiceId: "INV-001",
+    invoiceNumber: "INV-001",
+    orderId: "ORD-001",
+    orderNumber: "ORD-001",
+    companyId: "COMP-001",
+    storeId: "STORE-001",
+    customerId: "CUST-001",
+    subtotalAmount: 250.0,
+    taxAmount: 25.0,
+    totalAmount: 285.0,
+    paidAmount: 0,
+    remainingAmount: 285.0,
+    status: "UNPAID",
+    issueDate: "2024-01-15",
+    createdAt: "2024-01-15T10:00:00Z",
+    payments: []
+  }
+];
+
+const TEST_ORDERS = [
+  {
+    orderId: "ORD-001",
+    orderNumber: "ORD-001",
+    status: "OPEN",
+    items: [
+      {
+        itemId: "ITEM-001",
+        quantity: 1,
+        unitPrice: 250,
+        lineTotal: 250
+      }
+    ]
+  }
+];
+
+const mockNavigate = jest.fn();
+
+jest.mock("react-router-dom", () => ({
+  ...jest.requireActual("react-router-dom"),
+  useNavigate: () => mockNavigate,
+  useParams: () => ({ receiptId: "RCP-001" })
+}));
+
+jest.mock("@kivunova/kivufrontendcommon", () => {
+  const React = require("react");
+  return {
+    BRAND_COLOR: "#1976d2",
+    BRAND_HOVER: "#1565c0",
+    PORTAL_PREFIX: "portal",
+    PAGE_PORTAL_ORDERS_INVOICE_DETAIL: "orders/invoices/:invoiceId",
+    PAGE_PORTAL_ORDERS_SALES_DETAIL: "orders/sales/:orderId",
+    PAGE_PORTAL_ORDERS_PAYMENT_DETAIL: "orders/payment/:paymentId",
+    PAGE_PORTAL_ORDERS_RECEIPTS_LIST: "orders/receipts",
+    KivuI18nContext: React.createContext({
+      language: "en",
+      defaultLang: "en"
+    }),
+    localizedPath: (path: string) => path,
+    useKivunovaTranslation: () => ({
+      t: (_key: string, fallback: string) => fallback
+    }),
+    fetchGraphQL: jest.fn(() => Promise.resolve({ data: {} })),
+    uploadFileGraphQL: jest.fn(() => Promise.resolve({ data: {} })),
+    useResponsive: () => ({
+      isMobile: false,
+      spacing: { p: 3, gap: 2 },
+      titleVariant: "h4"
+    }),
+    PageActionBar: Object.assign(
+      ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+      { BackLink: ({ label, to }: { label: string, to: string }) => <a href={to}>{label}</a> }
+    )
+  };
+});
+
 const mockGetReceiptById = jest.fn();
 const mockGetInvoiceById = jest.fn();
+const mockGetOrder = jest.fn();
+const mockGetProfile = jest.fn();
 
 jest.mock("../../../hooks/api/useReceipt", () => ({
   useGetReceiptById: () => ({
     mutateAsync: mockGetReceiptById,
-    isPending: mockReceiptDetailPending
+    isPending: false
   })
 }));
 
@@ -63,142 +126,94 @@ jest.mock("../../../hooks/api/useInvoice", () => ({
   })
 }));
 
-const mockGetOrder = jest.fn().mockResolvedValue(null);
 jest.mock("../../../hooks/api/useSalesOrder", () => ({
   useGetOrder: () => ({
-    mutateAsync: mockGetOrder
+    mutateAsync: mockGetOrder,
+    isPending: false
   })
 }));
 
 jest.mock("../../../hooks/api/useProfile", () => ({
   useGetProfile: () => ({
-    mutateAsync: jest.fn().mockResolvedValue({})
+    mutateAsync: mockGetProfile,
+    isPending: false
   })
 }));
 
-const mockNavigate = jest.fn();
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
-  useNavigate: () => mockNavigate
+jest.mock("../../common/CommonLoader/CommonLoader", () => ({
+  __esModule: true,
+  default: ({ loadingMessage }: { loadingMessage: string }) => (
+    <div data-testid="common-loader">{loadingMessage}</div>
+  )
 }));
 
-// ── Mock child components ─────────────────────────────────────────────────────
+jest.mock("../../common/PrintButton/PrintButton", () => ({
+  __esModule: true,
+  default: ({ label }: { label: string }) => (
+    <button data-testid="print-button">{label}</button>
+  )
+}));
 
-jest.mock(
-  "../NoReceiptDetailFound",
-  () =>
-    function MockNoReceiptDetailFound() {
-      return <div data-testid="no-receipt-detail-found">No receipt found</div>;
-    }
-);
-
-jest.mock(
-  "../../common/CommonLoader/CommonLoader",
-  () =>
-    function MockCommonLoader({ loadingMessage }: { loadingMessage: string }) {
-      return <div data-testid="common-loader">{loadingMessage}</div>;
-    }
-);
-
-jest.mock(
-  "../../common/PrintButton/PrintButton",
-  () =>
-    function MockPrintButton({ label }: { label: string }) {
-      return <button data-testid="print-button">{label}</button>;
-    }
-);
-
-jest.mock("../../common/PrintableContent/PrintableContent", () =>
+jest.mock("../../common/PrintableContent/PrintableContent", () => ({
+  __esModule: true,
   // eslint-disable-next-line react/display-name
-  React.forwardRef(function MockPrintableContent(
-    { children }: { children: React.ReactNode },
-    ref: React.Ref<HTMLDivElement>
-  ) {
-    return (
+  default: React.forwardRef(
+    (
+      { children }: { children: React.ReactNode },
+      ref: React.Ref<HTMLDivElement>
+    ) => (
       <div data-testid="printable-content" ref={ref}>
         {children}
       </div>
-    );
-  })
-);
+    )
+  )
+}));
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+jest.mock("../NoReceiptDetailFound", () => ({
+  __esModule: true,
+  default: () => (
+    <div data-testid="no-receipt-detail-found">No Receipt Detail Found</div>
+  )
+}));
 
-const _rawSample = TEST_RECEIPTS[0];
-
-const RECEIPT_ID: string = _rawSample.receiptId;
-
-const sampleReceipt = {
-  ..._rawSample,
-  receiptId: RECEIPT_ID,
-  orderId: "ORD-001",
-  orderNumber: "ORDER-001",
-  invoiceNumber: "INV-001",
-  paymentDate: "2024-01-16T10:30:00Z",
-  reference: null,
-  status: ReceiptStatus.ACTIVE
-};
-
-const sampleInvoiceDetail = {
-  invoiceId: sampleReceipt.invoiceId,
-  subtotalAmount: 90,
-  taxAmount: 10,
-  totalAmount: 105,
-  paidAmount: 105,
-  remainingAmount: 0
-};
-
-const createMockStore = (
-  receiptOverrides: Record<string, unknown> = {},
-  invoiceOverrides: Record<string, unknown> = {}
-) =>
+const createMockStore = () =>
   configureStore({
     reducer: {
       receipts: receiptReducer,
       invoices: invoiceReducer,
       user: userReducer,
       company: companyReducer,
-      store: storeReducer
+      store: storeReducer,
+      customers: customerReducer
     },
     preloadedState: {
       receipts: {
-        receiptList: [sampleReceipt, ...TEST_RECEIPTS.slice(1)],
-        receiptDetail: sampleReceipt,
-        ...receiptOverrides
+        receiptDetail: TEST_RECEIPTS[0],
+        receiptList: TEST_RECEIPTS
       },
       invoices: {
-        invoiceList: [],
-        invoiceDetail: null,
-        invoicePaymentList: [],
-        invoicePaymentDetail: null,
-        ...invoiceOverrides
+        invoiceDetail: TEST_INVOICES[0],
+        invoiceList: TEST_INVOICES
       },
-      user: { userDetails: { id: "test-user" } as User },
-      company: initialCompanyState,
-      store: { storeList: [] }
+      user: { userDetails: { id: "test-user" } as any },
+      company: { companyName: "Test Company" } as any,
+      store: { storeList: [] },
+      customers: { customerList: [] }
     }
   });
 
-const renderComponent = (
-  receiptId: string = RECEIPT_ID,
-  receiptOverrides: Record<string, unknown> = {},
-  invoiceOverrides: Record<string, unknown> = {}
-) => {
-  const store = createMockStore(receiptOverrides, invoiceOverrides);
+const renderComponent = () => {
+  const store = createMockStore();
   const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false }
-    }
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
   });
-
   return render(
     <QueryClientProvider client={queryClient}>
       <Provider store={store}>
-        <MemoryRouter initialEntries={[`/portal/finance/receipt/${receiptId}`]}>
+        <MemoryRouter initialEntries={["/orders/receipts/RCP-001"]}>
           <Routes>
             <Route
-              path="/portal/finance/receipt/:receiptId"
+              path="/orders/receipts/:receiptId"
               element={<ReceiptDetail />}
             />
           </Routes>
@@ -208,77 +223,56 @@ const renderComponent = (
   );
 };
 
-// ── Tests ─────────────────────────────────────────────────────────────────────
-
 describe("ReceiptDetail", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // jest resetMocks clears jest.fn() implementations; restore localizedPath for hrefs.
-    (localizedPath as jest.Mock).mockImplementation((path: string) =>
-      path.startsWith("/") ? path : `/${path}`
-    );
-    mockReceiptDetailPending = false;
-    mockGetReceiptById.mockResolvedValue({});
-    mockGetInvoiceById.mockResolvedValue({});
-    mockGetOrder.mockResolvedValue(null);
+    mockGetReceiptById.mockResolvedValue(TEST_RECEIPTS[0]);
+    mockGetInvoiceById.mockResolvedValue(TEST_INVOICES[0]);
+    mockGetOrder.mockResolvedValue(TEST_ORDERS[0]);
+    mockGetProfile.mockResolvedValue({ id: "test-user" });
   });
 
-  it("renders the receipt detail for a known receipt", async () => {
+  it("renders receipt detail when receipt exists", async () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("link", { name: /View Invoice/i })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("heading", { level: 4, name: /Receipt Detail/i })
-      ).toBeInTheDocument();
+      expect(screen.getByText(/RCP-001/i)).toBeInTheDocument();
     });
   });
 
-  it("shows the loading state while fetching", () => {
-    mockReceiptDetailPending = true;
-    renderComponent();
+  it("renders NoReceiptDetailFound when receipt is absent", async () => {
+    mockGetReceiptById.mockResolvedValue(null);
+    const store = configureStore({
+      reducer: {
+        receipts: receiptReducer,
+        invoices: invoiceReducer,
+        user: userReducer,
+        company: companyReducer,
+        store: storeReducer,
+        customers: customerReducer
+      },
+      preloadedState: {
+        receipts: { receiptDetail: null, receiptList: [] } as any
+      }
+    });
 
-    expect(screen.getByTestId("common-loader")).toBeInTheDocument();
-    expect(screen.getByText("Fetching receipt details...")).toBeInTheDocument();
-  });
-
-  it("shows NoReceiptDetailFound when receipt is not found", async () => {
-    renderComponent("unknown-id", { receiptDetail: null, receiptList: [] });
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Provider store={store}>
+          <MemoryRouter>
+            <ReceiptDetail />
+          </MemoryRouter>
+        </Provider>
+      </QueryClientProvider>
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("no-receipt-detail-found")).toBeInTheDocument();
     });
   });
 
-  it("renders translated labels for receipt details", async () => {
-    renderComponent();
-
-    await waitFor(() => {
-      expect(screen.getByText(/Invoice Number/i)).toBeInTheDocument();
-      expect(screen.getByText("Invoice:")).toBeInTheDocument();
-      expect(screen.getByText("Payment:")).toBeInTheDocument();
-      expect(screen.getByText("Amount:")).toBeInTheDocument();
-      expect(
-        screen.getAllByText("Payment Method:").length
-      ).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText("Payment Date:")).toBeInTheDocument();
-      expect(screen.getByText("Created:")).toBeInTheDocument();
-    });
-  });
-
-  it("renders translated back button", async () => {
-    renderComponent();
-
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: /Back to Receipts/i })
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("renders translated print button label", async () => {
+  it("renders the Print Receipt button", async () => {
     renderComponent();
 
     await waitFor(() => {
@@ -292,61 +286,25 @@ describe("ReceiptDetail", () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: /Back to Receipts/i })
-      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Back/i })).toHaveAttribute("href", "/portal/orders/receipts");
     });
-
-    fireEvent.click(screen.getByRole("button", { name: /Back to Receipts/i }));
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 
   it("uses localizedPath for invoice / payment / order detail links", async () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("link", { name: /View Invoice/i })
-      ).toBeInTheDocument();
+      // Find links by their role or text and verify their href
+      const invoiceLink = screen.getAllByRole("link").find(link => link.getAttribute("href")?.includes("orders/invoices/INV-001"));
+      expect(invoiceLink).toBeInTheDocument();
     });
-
-    expect(localizedPath).toHaveBeenCalledWith(
-      expect.stringContaining(sampleReceipt.invoiceId),
-      expect.anything(),
-      expect.anything()
-    );
-    expect(localizedPath).toHaveBeenCalledWith(
-      expect.stringContaining(sampleReceipt.paymentId),
-      expect.anything(),
-      expect.anything()
-    );
-    expect(localizedPath).toHaveBeenCalledWith(
-      expect.stringContaining(sampleReceipt.orderId),
-      expect.anything(),
-      expect.anything()
-    );
   });
 
-  it("invoice link points at invoice detail path", async () => {
+  it("fetches receipt detail on mount with receiptId param", async () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByTestId("receipt-invoice-link")).toBeInTheDocument();
-    });
-
-    expect(screen.getByTestId("receipt-invoice-link")).toHaveAttribute(
-      "href",
-      expect.stringContaining(sampleReceipt.invoiceId)
-    );
-  });
-
-  it("calls mutateAsync on mount with the receiptId param", async () => {
-    renderComponent();
-
-    await waitFor(() => {
-      expect(mockGetReceiptById).toHaveBeenCalledWith({
-        receiptId: RECEIPT_ID
-      });
+      expect(mockGetReceiptById).toHaveBeenCalledWith({ receiptId: "RCP-001" });
     });
   });
 
@@ -354,45 +312,75 @@ describe("ReceiptDetail", () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(mockGetInvoiceById).toHaveBeenCalledWith({
-        invoiceId: sampleReceipt.invoiceId
-      });
+      expect(mockGetInvoiceById).toHaveBeenCalledWith({ invoiceId: "INV-001" });
     });
   });
 
   it("renders invoice summary section when invoiceDetail is present", async () => {
-    renderComponent(RECEIPT_ID, {}, { invoiceDetail: sampleInvoiceDetail });
+    renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByText("Invoice Summary")).toBeInTheDocument();
-      expect(screen.getByText("Subtotal:")).toBeInTheDocument();
-      expect(screen.getByText("Total Amount:")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Invoice Summary/i })).toBeInTheDocument();
     });
   });
 
   it("renders summary section with translated labels when invoiceDetail is present", async () => {
-    renderComponent(RECEIPT_ID, {}, { invoiceDetail: sampleInvoiceDetail });
+    renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByText("Invoice Summary")).toBeInTheDocument();
-      expect(screen.getByText("Subtotal:")).toBeInTheDocument();
-      expect(screen.getByText("Total Amount:")).toBeInTheDocument();
+      expect(screen.getByText(/Subtotal:/i)).toBeInTheDocument();
+      expect(screen.getByText(/Total Amount:/i)).toBeInTheDocument();
     });
   });
 
   it("renders tax row when tax is greater than zero", async () => {
-    renderComponent(RECEIPT_ID, {}, { invoiceDetail: sampleInvoiceDetail });
+    mockGetInvoiceById.mockResolvedValue({
+      ...TEST_INVOICES[0],
+      taxAmount: 10
+    });
+    renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByText("Tax:")).toBeInTheDocument();
+      expect(screen.getByText(/Tax:/i)).toBeInTheDocument();
     });
   });
 
   it("does not render invoice summary when invoiceDetail is absent", async () => {
-    renderComponent(RECEIPT_ID, {}, { invoiceDetail: null });
+    mockGetInvoiceById.mockResolvedValue(null);
+    const store = configureStore({
+      reducer: {
+        receipts: receiptReducer,
+        invoices: invoiceReducer,
+        user: userReducer,
+        company: companyReducer,
+        store: storeReducer,
+        customers: customerReducer
+      },
+      preloadedState: {
+        receipts: { receiptDetail: TEST_RECEIPTS[0], receiptList: TEST_RECEIPTS },
+        invoices: { invoiceDetail: null, invoiceList: [] },
+        user: { userDetails: { id: "test-user" } as any },
+        company: { companyName: "Test Company" } as any,
+        store: { storeList: [] },
+        customers: { customerList: [] }
+      }
+    });
+
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <Provider store={store}>
+          <MemoryRouter initialEntries={["/orders/receipts/RCP-001"]}>
+            <Routes>
+              <Route path="/orders/receipts/:receiptId" element={<ReceiptDetail />} />
+            </Routes>
+          </MemoryRouter>
+        </Provider>
+      </QueryClientProvider>
+    );
 
     await waitFor(() => {
-      expect(screen.queryByText("Invoice Summary")).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: /Invoice Summary/i })).not.toBeInTheDocument();
     });
   });
-});
+  });

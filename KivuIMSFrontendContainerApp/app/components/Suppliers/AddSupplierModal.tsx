@@ -32,7 +32,7 @@ import {
   HandledGraphQLMutationError,
   translateSupplierCreateConflict
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import AddressForm from "../common/AddressForm/AddressForm";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -64,7 +64,7 @@ const AddSupplierModal: React.FC<AddSupplierModalProps> = ({
   const createSupplier = useCreateSupplier();
   const [submitApiError, setSubmitApiError] = useState<string | null>(null);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const userDetails = useSelector((state: RootState) => state.user.userDetails);
   const isCompanyAdmin =

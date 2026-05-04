@@ -24,7 +24,7 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { Customer } from "./types/customer";
 import { CustomerType } from "./enums/customerType";
 import { useKivunovaTranslation } from "@kivunova/kivufrontendcommon";
@@ -45,7 +45,7 @@ const CustomerTable: React.FC<CustomerTableProps> = ({
   onView
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   const [search, setSearch] = useState("");

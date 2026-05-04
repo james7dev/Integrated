@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import { Alert, Paper, TextField, Box, useTheme } from "@mui/material";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   useScanOrderItem,
   useConfirmOrderItem
@@ -39,7 +39,7 @@ const OrderBarcodeScanner: React.FC<OrderBarcodeScannerProps> = ({
   const reportError = useReportErrorToSentry();
   const scanInputRef = useRef<HTMLInputElement>(null);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [scannerBanner, setScannerBanner] = useState<string | null>(null);
 

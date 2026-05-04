@@ -117,7 +117,7 @@ describe("ProfileView Component", () => {
     );
 
     expect(screen.getByText("John Doe")).toBeInTheDocument();
-    expect(screen.getByText(UserRole.ANALYST)).toBeInTheDocument();
+    expect(screen.getByText("Analyst")).toBeInTheDocument();
     expect(screen.getByText("john.doe@example.com")).toBeInTheDocument();
   });
 

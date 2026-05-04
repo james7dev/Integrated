@@ -40,7 +40,7 @@ import { Order } from "../types/salesOrder";
 import { OrderStatus } from "../enums/orderStatus";
 import AddSalesOrderModal from "./AddSalesOrderModal";
 import SalesOrderListToolbar from "./SalesOrderListToolbar";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "../../common/responsive";
 import {
   PAGE_PORTAL_ORDERS_SALES_DETAIL,
   PORTAL_PREFIX,
@@ -109,8 +109,7 @@ const SalesOrderList: React.FC = () => {
   const listOrdersByStore = useListOrdersByStore();
   const fetchAllOrdersForExport = useFetchAllOrdersByStoreForExport();
 
-  const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile, spacing } = useResponsive();
 
   const [search, setSearch] = useState("");
   /** 0-based page index for the API (default page size 50). */
@@ -203,7 +202,7 @@ const SalesOrderList: React.FC = () => {
   /** Filter/page change: keep toolbar, filter, and pagination mounted; show overlay on table. */
   const isListRefreshing = listOrdersByStore.isPending && fetchDone;
 
-  const tableColSpan = matchMD ? 4 : 5;
+  const tableColSpan = isMobile ? 4 : 5;
 
   if (isInitialLoading) {
     return (
@@ -217,7 +216,7 @@ const SalesOrderList: React.FC = () => {
   }
 
   return (
-    <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ p: spacing.p, display: "flex", flexDirection: "column", gap: spacing.gap }}>
       <SalesOrderListToolbar
         title={t("sales-order-list-title", "Sales Orders")}
         searchValue={search}
@@ -228,7 +227,7 @@ const SalesOrderList: React.FC = () => {
         )}
         onNewOrder={handleNewOrder}
         isNewOrderLoading={false}
-        isMobile={matchMD}
+        isMobile={isMobile}
       >
         {/* Export file rows come from fetchSalesOrdersForExport (all API pages); `data` is unused when fetch is set. */}
         <ExportData
@@ -302,7 +301,7 @@ const SalesOrderList: React.FC = () => {
                     {t("sales-order-list-col-order-number", "Order Number")}
                   </TableSortLabel>
                 </TableCell>
-                {!matchMD && (
+                {!isMobile && (
                   <TableCell>
                     {t("sales-order-list-col-total-amount", "Total Amount")}
                   </TableCell>
@@ -366,7 +365,7 @@ const SalesOrderList: React.FC = () => {
                     <TableCell sx={{ fontSize: 13, fontWeight: 600 }}>
                       {o.orderNumber}
                     </TableCell>
-                    {!matchMD && (
+                    {!isMobile && (
                       <TableCell sx={{ fontSize: 13 }}>
                         {formatCurrency(o.totalAmount)}
                       </TableCell>

@@ -28,7 +28,7 @@ import {
 import { RootState } from "../../store/store";
 import { DefaultCategoryFormValues } from "./constants/categoryConstants";
 import { CategoryFormData } from "./types/categoryTypes";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 
 const getSchema = (t: (key: string, fallback: string) => string) =>
   Yup.object().shape({
@@ -55,7 +55,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
   initialParentId
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const createCategory = useCreateCategory();
   const categoryList = useSelector(

@@ -23,7 +23,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useReportErrorToSentry } from "../../../hooks/useReportErrorToSentry";
 import type {
   ExportFormat,
@@ -52,7 +52,7 @@ const ExportData = <T extends Record<string, any>>({
   const theme = useTheme();
   const displayTitle = title ?? t("export-data-title", "Export Data");
   const displayButtonText = buttonText ?? t("export-data-button", "Export");
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [open, setOpen] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>("csv");

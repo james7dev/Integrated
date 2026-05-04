@@ -1,6 +1,5 @@
 import React, { useMemo, useCallback, useState } from "react";
-import {
-  Box,
+import { Box,
   Button,
   IconButton,
   Modal,
@@ -13,8 +12,8 @@ import {
   FormHelperText,
   Paper,
   useTheme,
-  useMediaQuery
-} from "@mui/material";
+ } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import { LoadingButton } from "@mui/lab";
 import CloseIcon from "@mui/icons-material/Close";
 import { useForm, Controller } from "react-hook-form";
@@ -36,7 +35,7 @@ import { CountryCode } from "libphonenumber-js";
 
 const AddStoreModal: React.FC<AddStoreModalProps> = ({ open, onClose }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const { userDetails } = useSelector((state: RootState) => state.user);
   const createStore = useCreateStore();

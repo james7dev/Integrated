@@ -35,6 +35,7 @@ import type { LoginFormData } from "./types/login.types";
 import { linkButtonSx } from "../common/constants/buttonStyles";
 import { getPrivacyPolicyUrl } from "../../constants/kivunovaWebsite";
 import PasswordVisibilityAdornment from "../common/PasswordVisibilityAdornment/PasswordVisibilityAdornment";
+import { copyrightText } from "../common/responsive";
 
 export interface LoginFormProps {
   setLoginInfo: (loginInfo: string) => void;
@@ -346,7 +347,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ setLoginInfo }) => {
           mt: 4
         }}
       >
-        <Typography variant="caption">© kivunova 2025</Typography>
+        <Typography variant="caption">{copyrightText("kivunova", 2024)}</Typography>
       </Box>
     </Box>
   );

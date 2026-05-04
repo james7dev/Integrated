@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "react-router";
 import Sidebar from "../Navigation/Sidebar";
 import Topbar from "../Navigation/Topbar";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { Outlet } from "react-router";
 import { useGetProfile } from "../../hooks/api/useProfile";
 import { useGetCompanyBasicInfo } from "../../hooks/api/useGetCompanyBasicInfo";
@@ -26,7 +26,7 @@ const pageVariants = {
 const AppShell: React.FC = () => {
   const theme = useTheme();
   const location = useLocation();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const [showFlyOver, setShowFlyOver] = useState<boolean>(false);
   const dispatch = useDispatch();
   const getProfileMutation = useGetProfile();

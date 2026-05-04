@@ -24,7 +24,7 @@ import { RootState } from "../../store/store";
 import NoStoreListFound from "./NoStoreListFound";
 import AddStoreModal from "./AddStoreModal";
 import AppButton from "../common/AppButton";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   PAGE_PORTAL_STORES,
   PORTAL_PREFIX,
@@ -50,7 +50,7 @@ const StoreList: React.FC = () => {
   const [openAddModal, setOpenAddModal] = useState(false);
   const useGetCompanyStoresMutation = useGetCompanyStores();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);

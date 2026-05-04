@@ -23,7 +23,7 @@ import {
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
 import { CategoryFormData } from "./types/categoryTypes";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
@@ -61,7 +61,7 @@ const AddSubcategoryModal: React.FC<AddSubcategoryModalProps> = ({
   parentCategory
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const createCategory = useCreateCategory();
   const { t } = useKivunovaTranslation();
   const userDetails = useSelector((state: RootState) => state.user.userDetails);

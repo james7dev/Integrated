@@ -23,7 +23,7 @@ import CancelSubscriptionModal from "./CancelSubscriptionModal";
 import { getSubscriptionDetailPath } from "../../constants/routes";
 import { useGetSubscriptionList } from "../../hooks/api/useSubscription";
 import type { RootState } from "../../store/store";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
@@ -44,7 +44,7 @@ const SubscriptionList: React.FC = () => {
   const [selectedSubscription, setSelectedSubscription] =
     useState<Subscription | null>(null);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [search, setSearch] = useState("");
 

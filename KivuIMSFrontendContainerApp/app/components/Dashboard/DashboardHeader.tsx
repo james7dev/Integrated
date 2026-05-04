@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import DateRangeSelector from "./DateRangeSelector";
 import { AddMetricButton, FilterButton } from "./DashboardButton";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { MetricTimeRange } from "./types/dashboardTypes";
 
 export interface DashboardStoreFilterOption {
@@ -42,7 +42,7 @@ const DashboardHeader: FC<DashboardHeaderProps> = ({
   storeFilter
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const onStoreSelect = (e: SelectChangeEvent<string>) => {
     const v = e.target.value;

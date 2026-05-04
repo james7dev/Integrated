@@ -1,5 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import {
   Box,
   Typography,
@@ -13,10 +15,15 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { useSelector } from "react-redux";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { RootState } from "../../store/store";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { useGetPaymentDetail } from "../../hooks/api/usePayment";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { useGetReceiptByPayment } from "../../hooks/api/useReceipt";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
@@ -30,11 +37,17 @@ import {
 import PrintableContent from "../common/PrintableContent/PrintableContent";
 import CommonLoader from "../common/CommonLoader/CommonLoader";
 import NoPaymentDetailFound from "./NoPaymentDetailFound";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { formatDate, formatDateTime } from "../Orders/utils/orderUtils";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { PaymentMethodLabels } from "./enums/paymentMethod";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { Payment } from "./types/payment";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { useReportErrorToSentry } from "../../hooks/useReportErrorToSentry";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { useFormatCurrency } from "../../hooks/useFormatCurrency";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import { Receipt } from "../Receipt/types/receipt";
 
 export type PaymentDetailPresentation = "modal" | "page";

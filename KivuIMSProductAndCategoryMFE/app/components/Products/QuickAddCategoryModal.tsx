@@ -15,7 +15,7 @@ import {
 import { LoadingButton } from "@mui/lab";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import {
   BRAND_COLOR,
@@ -46,7 +46,7 @@ const QuickAddCategoryModal: React.FC<QuickAddCategoryModalProps> = ({
 }) => {
   const { t } = useKivunovaTranslation();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const createCategory = useCreateCategory();
   const [submitApiError, setSubmitApiError] = useState<string | null>(null);
 

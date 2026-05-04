@@ -24,7 +24,7 @@ import {
   useKivunovaTranslation,
   captureSentryException // ✅ Added
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../store/store";
 
@@ -56,7 +56,7 @@ const EditSalesOrderModal: React.FC<EditSalesOrderModalProps> = ({
 }) => {
   const { t } = useKivunovaTranslation();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const userDetails = useSelector((state: RootState) => state.user.userDetails);
   const userCompanyId = userDetails?.companyId ?? null;

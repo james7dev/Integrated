@@ -16,7 +16,7 @@ import {
 import { LoadingButton } from "@mui/lab";
 import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
@@ -59,7 +59,7 @@ const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
 }) => {
   const { t } = useKivunovaTranslation();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const createCustomer = useCreateCustomer();
   const [submitApiError, setSubmitApiError] = useState<string | null>(null);
 

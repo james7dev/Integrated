@@ -31,7 +31,7 @@ import {
   HandledGraphQLMutationError,
   translateCustomerCreateConflict
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { UserRole } from "../Profile/enums/profileEnums";
@@ -58,7 +58,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   const [listRefreshPending, setListRefreshPending] = useState(false);
   const [submitApiError, setSubmitApiError] = useState<string | null>(null);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const userDetails = useSelector((state: RootState) => state.user.userDetails);
   const isCompanyAdmin =
     String(userDetails?.role ?? "").trim() === UserRole.COMPANY_ADMIN;

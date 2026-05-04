@@ -22,7 +22,7 @@ import { Customer, CustomerUpdatesInput } from "./types/customer";
 import { sanitizeRequestFalsyToNull } from "../../Utils/sanitizeRequestFalsyToNull";
 import { CustomerType } from "./enums/customerType";
 import { BRAND_COLOR, BRAND_HOVER } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import AddressForm from "../common/AddressForm/AddressForm";
 import {
   KivuI18nContext,
@@ -53,7 +53,7 @@ const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
   const { language, defaultLang } = useContext(KivuI18nContext) || {};
   const updateCustomer = useUpdateCustomer();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const userCompanyId = useSelector(
     (state: RootState) => state.user.userDetails?.companyId

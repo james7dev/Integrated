@@ -23,7 +23,7 @@ import NoPaymentFound from "./NoPaymentFound";
 import PaymentDetailModal from "./PaymentDetailModal";
 import { Payment } from "./types/payment";
 import { PaymentMethodLabels } from "./enums/paymentMethod";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   useKivunovaTranslation
@@ -44,7 +44,7 @@ const PaymentList: React.FC = () => {
   const useGetPaymentListMutation = useGetPaymentList();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [fetchDone, setFetchDone] = useState(false);
 

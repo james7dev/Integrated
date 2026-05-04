@@ -22,7 +22,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import AddressForm from "../common/AddressForm/AddressForm";
 
 interface EditSupplierModalProps {
@@ -45,7 +45,7 @@ const EditSupplierModal: React.FC<EditSupplierModalProps> = ({
 }) => {
   const updateSupplier = useUpdateSupplier();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   const supplierSchema = Yup.object().shape({

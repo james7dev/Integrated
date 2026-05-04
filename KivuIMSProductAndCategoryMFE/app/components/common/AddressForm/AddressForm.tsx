@@ -9,7 +9,7 @@ import {
   useTheme
 } from "@mui/material";
 import { Controller, Control } from "react-hook-form";
-import { useMediaQuery } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import {
   useRwandaLocation,
   useKivunovaTranslation,
@@ -28,7 +28,7 @@ const AddressForm: React.FC<AddressFormProps> = ({
   defaultAddress
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   const {

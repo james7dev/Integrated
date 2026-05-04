@@ -1,10 +1,52 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   app.css  —  Kivunova IMS  /  src/app.css
+   ─────────────────────────────────────────────────────────────────────────────
+
+   CONTENTS
+   ────────
+   1.  Tailwind import + font theme
+   2.  Base resets
+   3.  Scrollbar
+   4.  Brand utilities           .brand-button
+   5.  Modal utilities           .modal-styles  .modal-footer
+   6.  Page structure            .page-header   .page-content
+   7.  Action bar                .action-btn-row
+   8.  Form layout               .form-stack    .form-grid    .phone-field-row
+   9.  Info display              .info-grid     .field-row    .detail-card
+   10. Status / enum labels      .status-chip   .enum-label
+   11. Touch targets             .touch-target
+   12. Utility helpers           .sr-only       .truncate     .divider-row
+
+   BREAKPOINT CONTRACT  (mirrors KivuFrontendCommon/app/components/common/responsive/useResponsive.ts)
+   ────────────────────────────────────────────────────────────────────────────
+   Keep these values in sync with BREAKPOINTS in useResponsive.ts.
+
+     xs   0   – 479px   compact phone portrait
+     sm   480 – 767px   large phone / phone landscape
+     md   768 – 1023px  tablet
+     lg   1024px +      desktop
+
+   CSS classes use the conservative 768px (md) boundary.
+   The useResponsive() hook ALSO checks pointer type + DPR to correctly
+   classify large phones in landscape (800–900px CSS) as "mobile".
+
+   RULE: CSS classes handle static layout structure.
+         useResponsive() handles dynamic behavioral decisions in JS/TSX.
+─────────────────────────────────────────────────────────────────────────────── */
+
+
+/* ── 1. Tailwind + font ──────────────────────────────────────────────────────── */
+
 @import "tailwindcss";
 
 @theme {
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    "Inter", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+
+
+/* ── 2. Base resets ──────────────────────────────────────────────────────────── */
 
 html,
 body {
@@ -25,47 +67,377 @@ html {
   overflow-x: hidden;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #6f49c9 0%, #5c3db8 100%);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #f0eef8;
-  border-radius: 10px;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
+
+/* ── 3. Scrollbar ────────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6f49c9 0%, #5c3db8 100%); border-radius: 10px; }
+::-webkit-scrollbar-track { background: #f0eef8; border-radius: 10px; }
+
+
+/* ── 4. Brand utilities ──────────────────────────────────────────────────────── */
+
+/**
+ * .brand-button
+ * Apply to any MUI Button to give it the Kivunova purple fill.
+ * The BrandButton component applies this automatically.
+ */
 .brand-button {
   background-color: #6f49c9 !important;
   color: #fff !important;
   border-radius: 10px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
+.brand-button:hover   { background-color: #5b36b0 !important; transform: translateY(-1px); }
+.brand-button:active  { transform: translateY(0); }
+.brand-button:disabled { background-color: #e1d9ff !important; color: #9e9e9e !important; }
 
-.brand-button:hover {
-  background-color: #5b36b0 !important;
-  transform: translateY(-1px);
-}
 
-.brand-button:disabled {
-  background-color: #e1d9ff !important;
-  color: #9e9e9e !important;
-}
+/* ── 5. Modal utilities ──────────────────────────────────────────────────────── */
 
+/**
+ * .modal-styles
+ * Centered overlay container for ALL modals system-wide.
+ *
+ * Apply to the root Box inside a MUI <Modal>:
+ *   <Modal open={open}><Box className="modal-styles">…</Box></Modal>
+ *
+ * Structure expected inside:
+ *   - Optional header  (position: sticky to allow body scroll)
+ *   - Scrollable body  (flex: 1, overflow-y: auto)
+ *   - .modal-footer    (flex-shrink: 0, stays visible)
+ */
 .modal-styles {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
   background-color: #ffffff;
   border-radius: 16px;
   box-shadow: 0 24px 48px rgba(92, 61, 184, 0.12);
-  width: 100%;
+  /* calc subtracts 32px so there's 16px breathing room each side on narrow screens */
+  width: calc(100% - 32px);
   max-width: 560px;
-  padding: 32px;
   max-height: 90vh;
+  overflow: hidden;       /* children manage their own scroll */
+  box-sizing: border-box;
+}
+
+/* Compact phones: taller modal, tighter outer radius */
+@media (max-width: 479px) {
+  .modal-styles {
+    max-height: 95vh;
+    border-radius: 12px;
+  }
+}
+
+/**
+ * .modal-body
+ * The scrollable content area inside .modal-styles.
+ * Typically wraps the form fields.
+ */
+.modal-body {
+  flex: 1;
   overflow-y: auto;
+  padding: 24px 32px;
+}
+@media (max-width: 479px) {
+  .modal-body { padding: 16px 20px; }
+}
+
+/**
+ * .modal-header
+ * Sticky header row inside .modal-styles (title + close button).
+ * Stays visible while .modal-body scrolls.
+ */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+@media (max-width: 479px) {
+  .modal-header { padding: 16px 20px 12px; }
+}
+
+/**
+ * .modal-footer
+ * Action button area anchored to the bottom of .modal-styles.
+ */
+.modal-footer {
+  display: flex;
+  flex-direction: row-reverse;  /* primary CTA (first in JSX) ends up on the right */
+  gap: 12px;
+  padding: 16px 32px 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+  background-color: #ffffff;
+}
+.modal-footer > * { min-height: 40px; }
+
+@media (max-width: 767px) {
+  .modal-footer {
+    flex-direction: column;   /* primary (first in JSX) ends up on top */
+    gap: 8px;
+    padding: 12px 20px 20px;
+  }
+  .modal-footer > * {
+    width: 100% !important;
+    min-height: 44px;         /* WCAG 2.5.5 touch target */
+  }
+}
+
+
+/* ── 6. Page structure ───────────────────────────────────────────────────────── */
+
+/**
+ * .page-header
+ * Top row of every detail / list page.
+ */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 767px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+}
+
+/**
+ * .page-content
+ * Main scrollable body of a page (below the header).
+ * Adds consistent horizontal padding across breakpoints.
+ */
+.page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (max-width: 767px) { .page-content { gap: 16px; } }
+@media (max-width: 479px) { .page-content { gap: 12px; } }
+
+
+/* ── 7. Action bar ───────────────────────────────────────────────────────────── */
+
+/**
+ * .action-btn-row
+ * CSS-only companion to <PageActionBar> for contexts where TSX is unavailable.
+ */
+.action-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+@media (max-width: 767px) {
+  .action-btn-row {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 360px;
+  }
+  .action-btn-row > * {
+    width: 100% !important;
+    min-height: 44px;
+  }
+}
+
+
+/* ── 8. Form layout ──────────────────────────────────────────────────────────── */
+
+/**
+ * .form-stack
+ * Simple vertical stack for a single-column form.
+ */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+@media (max-width: 767px) { .form-stack { gap: 16px; } }
+@media (max-width: 479px) { .form-stack { gap: 12px; } }
+
+/**
+ * .form-grid
+ * Two-column responsive form grid.
+ */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+.form-grid__full { grid-column: 1 / -1; }
+
+@media (max-width: 767px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .form-grid__full { grid-column: 1; }
+}
+
+/**
+ * .phone-field-row
+ * Country-code picker (fixed 160px) + phone number field (flex 1).
+ */
+.phone-field-row         { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+.phone-field-row__code   { flex: 0 0 160px; min-width: 140px; }
+.phone-field-row__number { flex: 1; min-width: 0; }
+
+@media (max-width: 767px) {
+  .phone-field-row                             { flex-direction: column; gap: 12px; }
+  .phone-field-row__code,
+  .phone-field-row__number                     { flex: none; width: 100%; min-width: 0; }
+}
+
+
+/* ── 9. Info display ─────────────────────────────────────────────────────────── */
+
+/**
+ * .info-grid
+ * Read-only key/value display grid.
+ */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+}
+@media (max-width: 767px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/**
+ * .field-row
+ * Inline label + value pair inside a detail card.
+ */
+.field-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+@media (max-width: 479px) {
+  .field-row          { flex-direction: column; gap: 2px; }
+  .field-row > *:last-child { text-align: left; }
+}
+
+/**
+ * .detail-card
+ * Standard card container for a section within a detail page.
+ */
+.detail-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+}
+@media (max-width: 767px) { .detail-card { padding: 16px; } }
+@media (max-width: 479px) { .detail-card { padding: 14px 12px; } }
+
+
+/* ── 10. Status / enum labels ────────────────────────────────────────────────── */
+
+/**
+ * .status-chip
+ * Base style for all status badges.
+ */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.status-chip--paid      { background: #dcfce7; color: #166534; }
+.status-chip--completed { background: #ccfbf1; color: #134e4a; }
+.status-chip--pending   { background: #fef9c3; color: #854d0e; }
+.status-chip--cancelled { background: #fee2e2; color: #991b1b; }
+.status-chip--draft     { background: #f1f5f9; color: #475569; }
+
+/**
+ * .enum-label
+ * CSS-only visual fallback for SCREAMING_SNAKE_CASE enum strings.
+ */
+.enum-label              { text-transform: lowercase; display: inline-block; }
+.enum-label::first-letter { text-transform: uppercase; }
+
+
+/* ── 11. Touch targets ───────────────────────────────────────────────────────── */
+
+/**
+ * .touch-target
+ * Enforces WCAG 2.5.5 minimum 44×44px tap target on touch devices.
+ */
+@media (pointer: coarse) {
+  .touch-target {
+    min-height: 44px !important;
+    min-width:  44px !important;
+  }
+}
+
+
+/* ── 12. Utility helpers ─────────────────────────────────────────────────────── */
+
+/**
+ * .sr-only
+ * Visually hidden but accessible to screen readers.
+ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/**
+ * .truncate
+ * Single-line text truncation with ellipsis.
+ */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/**
+ * .divider-row
+ * A full-width horizontal rule with consistent vertical spacing.
+ */
+.divider-row {
+  border: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  margin: 16px 0;
+  width: 100%;
 }

@@ -6,7 +6,7 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../store/store";
 import { setStoreDetails } from "../../../store/slices/storeSlice";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   API_RESPONSE_CODE,
   BRAND_COLOR,
@@ -30,7 +30,7 @@ interface Props {
 
 const StoreDetailsTab: React.FC<Props> = ({ storeId }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   const [openEdit, setOpenEdit] = useState(false);

@@ -57,7 +57,7 @@ exports[`AuthSidePanel matches snapshot 1`] = `
           class="MuiTypography-root MuiTypography-caption css-a8uzq8-MuiTypography-root"
           data-testid="auth-left-footer"
         >
-          © kivunova 2025
+          © kivunova 2024–2026
         </span>
       </div>
     </div>

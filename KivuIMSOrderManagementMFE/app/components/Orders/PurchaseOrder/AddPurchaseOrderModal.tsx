@@ -28,7 +28,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../store/store";
 import { SampleSuppliers } from "../constants/mockData";
@@ -45,7 +45,7 @@ const AddPurchaseOrderModal: React.FC<AddPurchaseOrderModalProps> = ({
   const createPurchaseOrder = useCreatePurchaseOrder();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { productList } = useSelector((state: RootState) => state.products);
 
   const {
