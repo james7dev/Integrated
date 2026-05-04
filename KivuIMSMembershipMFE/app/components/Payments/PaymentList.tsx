@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import type { Payment } from "../../Graphql/types/payment";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useGetPaymentList } from "../../hooks/api/usePayment";
 import { getPaymentDetailPath } from "../../constants/routes";
 import {
@@ -30,7 +30,7 @@ const PaymentList: React.FC = () => {
   const { language, defaultLang } = useContext(KivuI18nContext) || {};
   const [paymentList, setPaymentList] = useState<Payment[]>([]);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [search, setSearch] = useState("");
 

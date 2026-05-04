@@ -43,7 +43,7 @@ import {
 } from "@kivunova/kivufrontendcommon";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useNavigate } from "react-router-dom";
 import {
   PAGE_PORTAL_INVENTORY_PRODUCT_ITEM,
@@ -62,7 +62,7 @@ interface ProductItemListProps {
 
 const ProductItemList: React.FC<ProductItemListProps> = ({ product }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { productItemList } = useSelector(
     (state: RootState) => state.productItems
   );

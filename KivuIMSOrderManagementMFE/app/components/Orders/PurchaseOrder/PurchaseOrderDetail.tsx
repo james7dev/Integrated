@@ -28,6 +28,7 @@ import {
   PAGE_PORTAL_ORDERS_INVOICE_DETAIL,
   PAGE_PORTAL_FINANCE_RECEIPT_DETAIL
 } from "@kivunova/kivufrontendcommon";
+import { useResponsive, PageActionBar } from "../../common/responsive";
 import PrintButton from "../../common/PrintButton/PrintButton";
 import PrintableContent from "../../common/PrintableContent/PrintableContent";
 import NoPurchaseOrderDetailFound from "./NoPurchaseOrderDetailFound";
@@ -67,6 +68,7 @@ const PurchaseOrderDetail: React.FC = () => {
   const [openDelete, setOpenDelete] = React.useState(false);
   const [openCreateSalesOrder, setOpenCreateSalesOrder] = React.useState(false);
   const printContentRef = useRef<HTMLDivElement>(null);
+  const { spacing, titleVariant } = useResponsive();
 
   // Find invoice linked to this order
   const linkedInvoice = React.useMemo(() => {
@@ -118,36 +120,29 @@ const PurchaseOrderDetail: React.FC = () => {
     return <NoPurchaseOrderDetailFound />;
   }
 
+  const listPath = localizedPath(
+    `/${PORTAL_PREFIX}/${PAGE_PORTAL_ORDERS_PURCHASE_LIST}`,
+    language,
+    defaultLang
+  );
+
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: spacing.p }}>
       {/* Header */}
       <Box
-        display="flex"
-        justifyContent={{ xs: "space-between", md: "flex-end" }}
-        alignItems="center"
-        mb={3}
-        gap={2}
+        sx={{
+          mb: 2.5,
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.25
+        }}
       >
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() =>
-            navigate(
-              localizedPath(
-                `/${PORTAL_PREFIX}/${PAGE_PORTAL_ORDERS_PURCHASE_LIST}`,
-                language,
-                defaultLang
-              )
-            )
-          }
-          sx={{
-            color: BRAND_COLOR,
-            display: { xs: "flex", md: "none" },
-            textTransform: "none"
-          }}
-        >
-          {t("purchase-order-detail-back-button", "back to purchase orders")}
-        </Button>
-        <Box display="flex" gap={2}>
+        <PageActionBar.BackLink
+          to={listPath}
+          label={t("purchase-order-detail-back-button", "back to purchase orders")}
+        />
+        <PageActionBar>
           {linkedInvoice && (
             <Button
               variant="contained"
@@ -170,7 +165,8 @@ const PurchaseOrderDetail: React.FC = () => {
                 "&:hover": {
                   backgroundColor: BRAND_HOVER
                 },
-                textTransform: "none"
+                textTransform: "none",
+                borderRadius: 2
               }}
             >
               {t("purchase-order-detail-view-invoice-button", "View Invoice")}
@@ -189,7 +185,8 @@ const PurchaseOrderDetail: React.FC = () => {
                   "&:hover": {
                     backgroundColor: BRAND_HOVER
                   },
-                  textTransform: "none"
+                  textTransform: "none",
+                  borderRadius: 2
                 }}
               >
                 {t(
@@ -210,7 +207,8 @@ const PurchaseOrderDetail: React.FC = () => {
                 opacity: 0.8,
                 color: "white"
               },
-              textTransform: "none"
+              textTransform: "none",
+              borderRadius: 2
             }}
           >
             {t("purchase-order-detail-edit-button", "Edit")}
@@ -221,7 +219,8 @@ const PurchaseOrderDetail: React.FC = () => {
             startIcon={<DeleteOutlineOutlinedIcon />}
             onClick={() => setOpenDelete(true)}
             sx={{
-              textTransform: "none"
+              textTransform: "none",
+              borderRadius: 2
             }}
           >
             {t("purchase-order-detail-delete-button", "Delete")}
@@ -231,7 +230,7 @@ const PurchaseOrderDetail: React.FC = () => {
             title={`${t("purchase-order-detail-print-title", "Purchase Order")}: ${purchaseOrderDetail.documentNumber}`}
             label={t("purchase-order-detail-print-button", "Print Order")}
           />
-        </Box>
+        </PageActionBar>
       </Box>
 
       {/* Printable Content */}
@@ -242,14 +241,14 @@ const PurchaseOrderDetail: React.FC = () => {
         ref={printContentRef}
       >
         {/* Order Info */}
-        <Paper sx={{ p: 3, mb: 3 }}>
+        <Paper sx={{ p: spacing.p, mb: 3 }}>
           <Box
             display="flex"
             justifyContent="space-between"
             alignItems="center"
             mb={2}
           >
-            <Typography variant="h4" fontWeight="bold">
+            <Typography variant={titleVariant} fontWeight="bold">
               {purchaseOrderDetail.documentNumber}
             </Typography>
             <Chip
@@ -372,7 +371,7 @@ const PurchaseOrderDetail: React.FC = () => {
         </Paper>
 
         {/* Line Items */}
-        <Paper sx={{ p: 3 }}>
+        <Paper sx={{ p: spacing.p }}>
           <Typography variant="h6" fontWeight="bold" mb={2}>
             {t("purchase-order-detail-line-items-title", "Line Items")}
           </Typography>

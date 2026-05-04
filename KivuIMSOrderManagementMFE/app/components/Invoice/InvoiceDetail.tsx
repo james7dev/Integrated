@@ -19,6 +19,7 @@ import {
   localizedPath,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
+import { useResponsive, PageActionBar } from "../common/responsive";
 import PrintButton from "../common/PrintButton/PrintButton";
 import BrandButton from "../common/BrandButton/BrandButton";
 import PrintableContent from "../common/PrintableContent/PrintableContent";
@@ -63,6 +64,7 @@ const InvoiceDetail: React.FC = () => {
   useGetCustomerList(userDetails?.companyId ?? undefined);
   const reportError = useReportErrorToSentry();
   const printContentRef = useRef<HTMLDivElement>(null);
+  const { spacing, titleVariant } = useResponsive();
   const [openCreatePayment, setOpenCreatePayment] = React.useState(false);
   const [orderForPrint, setOrderForPrint] = useState<Order | null>(null);
   const { displayNameByItemId } = usePrintOrderLineDisplayNames(orderForPrint);
@@ -166,74 +168,26 @@ const InvoiceDetail: React.FC = () => {
     defaultLang
   );
 
+  const listPath = localizedPath(
+    `/${PORTAL_PREFIX}/${"orders/invoices"}`,
+    language,
+    defaultLang
+  );
+
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 } }}>
+    <Box sx={{ p: spacing.p }}>
       <Box
         sx={{
           mb: 2.5,
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          gap: { xs: 1, sm: 1.25 }
+          gap: 1.25
         }}
       >
-        <Box
-          component="button"
-          type="button"
-          onClick={() => navigate(-1)}
-          data-testid="invoice-detail-back"
-          aria-label={t("back-to-invoices", "Back to Invoices")}
-          sx={{
-            display: { xs: "inline-flex", md: "none" },
-            alignSelf: "flex-start",
-            alignItems: "center",
-            gap: 0.35,
-            py: 0,
-            mr: "auto",
-            border: "none",
-            background: "none",
-            cursor: "pointer",
-            font: "inherit",
-            color: BRAND_COLOR,
-            fontWeight: 500,
-            fontSize: "0.8125rem",
-            lineHeight: 1.2,
-            textDecoration: "none",
-            opacity: 0.92,
-            transition: "opacity 0.15s ease, color 0.15s ease",
-            "&:hover": {
-              color: BRAND_HOVER,
-              opacity: 1
-            }
-          }}
-        >
-          <ArrowBackIcon sx={{ fontSize: 16, flexShrink: 0 }} />
-          {t("back", "Back")}
-        </Box>
+        <PageActionBar.BackLink to={listPath} label={t("back", "Back")} />
 
-        <Box
-          sx={{
-            display: { xs: "grid", md: "flex" },
-            gridTemplateColumns: "minmax(0, 1fr)",
-            minWidth: 0,
-            width: { xs: "100%", md: "100%" },
-            maxWidth: {
-              xs: "min(100%, 280px)",
-              sm: "min(100%, 280px)",
-              md: "none"
-            },
-            mx: { xs: "auto", md: 0 },
-            gap: { xs: 1, sm: 1.25, md: 2 },
-            justifyContent: { md: "flex-end" },
-            alignItems: { md: "center" },
-            flexWrap: { md: "wrap" },
-            justifyItems: "stretch",
-            "& > *": {
-              width: { xs: "100%", md: "auto" },
-              minHeight: { xs: 36, md: "auto" }
-            }
-          }}
-        >
+        <PageActionBar>
           {canRecordPayment && (
             <BrandButton
               size="small"
@@ -249,7 +203,7 @@ const InvoiceDetail: React.FC = () => {
             title={`${t("invoice", "Invoice")}: ${invoiceDetail.invoiceNumber}`}
             label={t("print-invoice", "Print Invoice")}
           />
-        </Box>
+        </PageActionBar>
       </Box>
 
       {/* Printable Content */}
@@ -262,14 +216,14 @@ const InvoiceDetail: React.FC = () => {
 
         <Box sx={{ "@media print": { display: "none !important" } }}>
           {/* Invoice Info */}
-          <Paper className="invoice-content" sx={{ p: 3, mb: 3 }}>
+          <Paper className="invoice-content" sx={{ p: spacing.p, mb: 3 }}>
             <Box
               display="flex"
               justifyContent="space-between"
               alignItems="center"
               mb={2}
             >
-              <Typography variant="h4" fontWeight="bold">
+              <Typography variant={titleVariant} fontWeight="bold">
                 {invoiceDetail.invoiceNumber}
               </Typography>
               <Chip
@@ -348,7 +302,7 @@ const InvoiceDetail: React.FC = () => {
 
           {/* Payments Section */}
           {invoiceDetail.payments.length > 0 && (
-            <Paper className="invoice-content" sx={{ p: 3, mb: 3 }}>
+            <Paper className="invoice-content" sx={{ p: spacing.p, mb: 3 }}>
               <Typography variant="h6" fontWeight="bold" mb={2}>
                 {t("payments", "Payments")} ({invoiceDetail.payments.length})
               </Typography>
@@ -407,7 +361,7 @@ const InvoiceDetail: React.FC = () => {
           )}
 
           {/* Total Amount / Financial Summary */}
-          <Paper className="invoice-content" sx={{ p: 3, mb: 3 }}>
+          <Paper className="invoice-content" sx={{ p: spacing.p, mb: 3 }}>
             <Stack spacing={2}>
               <Divider />
               <Box display="flex" justifyContent="space-between">

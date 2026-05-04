@@ -23,7 +23,7 @@ import NoReceiptFound from "./NoReceiptFound";
 import ReceiptDetailModal from "./ReceiptDetailModal";
 import { Receipt, ReceiptStatus } from "./types/receipt";
 import { PaymentMethodLabels } from "../Payment/enums/paymentMethod";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   useKivunovaTranslation
@@ -54,7 +54,7 @@ const ReceiptList: React.FC = () => {
   const listReceiptsByStore = useListReceiptsByStore();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [fetchDone, setFetchDone] = useState(false);
 

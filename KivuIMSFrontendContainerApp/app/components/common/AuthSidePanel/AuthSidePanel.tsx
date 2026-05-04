@@ -10,6 +10,7 @@ import {
 import { PAGE_ROUTE_DOWNLOAD_APPS } from "../../../constants/publicRoutes";
 import { isEmbeddedShellActive } from "../../../Utils/embeddedShellSession";
 import { motion } from "framer-motion";
+import { copyrightText } from "../responsive";
 import AnimatedContainer from "../AnimatedContainer";
 import {
   authBackgroundContainerSx,
@@ -153,7 +154,7 @@ const AuthSidePanel = () => {
             }}
             data-testid="auth-left-footer"
           >
-            © kivunova 2025
+            {copyrightText("kivunova", 2024)}
           </Typography>
         </Box>
       </motion.div>

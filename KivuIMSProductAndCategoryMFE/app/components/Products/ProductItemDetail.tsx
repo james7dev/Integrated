@@ -22,7 +22,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { getProductItemDetailFields } from "./utils/productUtils";
 import {
   useGetProductItemDetail,
@@ -45,7 +45,7 @@ const ProductItemDetail: React.FC = () => {
   }>();
   const navigate = useNavigate();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const [openQRModal, setOpenQRModal] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
   const [openDeleteConfirm, setOpenDeleteConfirm] = useState(false);

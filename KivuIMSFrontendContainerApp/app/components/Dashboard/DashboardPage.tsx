@@ -7,7 +7,7 @@ import SalesVsInventoryChart from "./charts/SalesVsInventoryChart";
 import ProductItemsByStateBarChart from "./charts/ProductItemsByStateBarChart";
 import DistributionPieChart from "./charts/DistributionPieChart";
 import DashboardSectionAccordion from "./DashboardSectionAccordion";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import MetricLedger from "../common/MetricLedger/MetricLedger";
 import MetricCard from "../common/MetricLedger/MetricCard";
 import CommonLoader from "../common/CommonLoader/CommonLoader";
@@ -99,7 +99,7 @@ const DashboardPage: React.FC = () => {
     salesAndInventoryTrend = []
   } = data ?? {};
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const metricTimeRangeFromState = useSelector(
     (state: RootState) => state.dashboard

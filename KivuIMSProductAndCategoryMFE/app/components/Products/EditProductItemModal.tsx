@@ -11,7 +11,7 @@ import {
   useKivunovaTranslation,
   captureSentryException
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   ProductItem,
   EditProductItemFormData,
@@ -44,7 +44,7 @@ const EditProductItemModal: React.FC<EditProductItemModalProps> = ({
   const { t } = useKivunovaTranslation();
   const updateProductItem = useUpdateProductItem();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   // ── Schema ────────────────────────────────────────────────────────────────
   const validationSchema = useMemo(() => {

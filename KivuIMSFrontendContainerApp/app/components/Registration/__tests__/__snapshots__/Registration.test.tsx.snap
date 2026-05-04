@@ -193,7 +193,7 @@ exports[`Registration (unit) renders initial step with Admin form 1`] = `
               class="MuiTypography-root MuiTypography-caption css-1fi1ecl-MuiTypography-root"
               data-testid="login-left-footer"
             >
-              © kivunova 2025
+              © kivunova 2024–2026
             </span>
           </div>
         </div>

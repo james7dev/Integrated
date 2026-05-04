@@ -6,7 +6,7 @@ import { RootState } from "../../store/store";
 import NoEmployeeListFound from "./NoEmployeeListFound";
 import AddEmployeeModal from "./AddEmployeeModal";
 import AppButton from "../common/AppButton";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import MetricLedger from "../common/MetricLedger/MetricLedger";
 import { getMetricPeriodLabel } from "../Dashboard/utils/metricsUtils";
 import { useDashboardData } from "../../hooks/api/useDashboardData";
@@ -35,7 +35,7 @@ const EmployeeList: React.FC = () => {
   const useGetCompanyEmployeeListMutation = useGetCompanyEmployeeList();
   const theme = useTheme();
   const { employeeKpis } = useDashboardData();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const metricTimeRangeFromState = useSelector(
     (state: RootState) => state.dashboard
   ).metricTimeRange;

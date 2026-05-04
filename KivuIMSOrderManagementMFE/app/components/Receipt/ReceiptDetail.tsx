@@ -23,6 +23,7 @@ import {
   localizedPath,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
+import { PageActionBar, useResponsive } from "../common/responsive";
 import NoReceiptDetailFound from "./NoReceiptDetailFound";
 import CommonLoader from "../common/CommonLoader/CommonLoader";
 import { useReportErrorToSentry } from "../../hooks/useReportErrorToSentry";
@@ -46,6 +47,7 @@ const ReceiptDetail: React.FC = () => {
   const getOrder = useGetOrder();
   const reportError = useReportErrorToSentry();
   const printContentRef = useRef<HTMLDivElement>(null);
+  const { spacing } = useResponsive();
   const [orderForPrint, setOrderForPrint] = useState<Order | null>(null);
   const [linkedInvoice, setLinkedInvoice] = useState<Invoice | null>(null);
 
@@ -170,81 +172,34 @@ const ReceiptDetail: React.FC = () => {
     defaultLang
   );
 
+  const listPath = localizedPath(
+    `/${PORTAL_PREFIX}/${"orders/receipts"}`,
+    language,
+    defaultLang
+  );
+
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 } }}>
+    <Box sx={{ p: spacing.p }}>
       <Box
         sx={{
           mb: 2.5,
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          gap: { xs: 1, sm: 1.25 },
+          gap: 1.25,
           "@media print": { display: "none" }
         }}
       >
-        <Box
-          component="button"
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label={t("receipt-detail-back-to-receipts", "Back to Receipts")}
-          sx={{
-            display: { xs: "inline-flex", md: "none" },
-            alignSelf: "flex-start",
-            alignItems: "center",
-            gap: 0.35,
-            py: 0,
-            mr: "auto",
-            border: "none",
-            background: "none",
-            cursor: "pointer",
-            font: "inherit",
-            color: BRAND_COLOR,
-            fontWeight: 500,
-            fontSize: "0.8125rem",
-            lineHeight: 1.2,
-            textDecoration: "none",
-            opacity: 0.92,
-            transition: "opacity 0.15s ease, color 0.15s ease",
-            "&:hover": {
-              color: BRAND_HOVER,
-              opacity: 1
-            }
-          }}
-        >
-          <ArrowBackIcon sx={{ fontSize: 16, flexShrink: 0 }} />
-          {t("back", "Back")}
-        </Box>
+        <PageActionBar.BackLink to={listPath} label={t("back", "Back")} />
 
-        <Box
-          sx={{
-            display: { xs: "grid", md: "flex" },
-            gridTemplateColumns: "minmax(0, 1fr)",
-            minWidth: 0,
-            width: { xs: "100%", md: "100%" },
-            maxWidth: {
-              xs: "min(100%, 280px)",
-              sm: "min(100%, 280px)",
-              md: "none"
-            },
-            mx: { xs: "auto", md: 0 },
-            gap: { xs: 1, sm: 1.25, md: 2 },
-            justifyContent: { md: "flex-end" },
-            alignItems: { md: "center" },
-            flexWrap: { md: "wrap" },
-            justifyItems: "stretch",
-            "& > *": {
-              width: { xs: "100%", md: "auto" },
-              minHeight: { xs: 36, md: "auto" }
-            }
-          }}
-        >
+        <PageActionBar>
           <PrintButton
             size="small"
             targetRef={printContentRef}
             title={`${t("receipt-detail-print-title", "Receipt")}: ${receipt.receiptId}`}
             label={t("receipt-detail-print-label", "Print Receipt")}
           />
-        </Box>
+        </PageActionBar>
       </Box>
 
       <PrintableContent id="receipt-printable-content" ref={printContentRef}>

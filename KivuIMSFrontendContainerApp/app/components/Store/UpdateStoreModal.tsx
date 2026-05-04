@@ -21,7 +21,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { LoadingButton } from "@mui/lab";
-import { useMediaQuery } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import { BRAND_COLOR, BRAND_HOVER } from "@kivunova/kivufrontendcommon";
 import { CompanyStore, UpdateStoreRequest } from "./types/storeType";
 import { useUpdateStore } from "../../hooks/api/useStore";
@@ -57,7 +57,7 @@ const UpdateStoreModal: React.FC<UpdateStoreModalProps> = ({
   store
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const dispatch = useDispatch();
   const { t } = useKivunovaTranslation();
   const { setAlert } = useContext(AlertBannerContext);

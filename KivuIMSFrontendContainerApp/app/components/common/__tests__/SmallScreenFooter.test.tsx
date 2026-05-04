@@ -6,8 +6,7 @@ describe("SmallScreenFooter", () => {
   it("renders correctly", () => {
     render(<SmallScreenFooter />);
 
-    expect(screen.getByTestId("forgot-password-footer")).toHaveTextContent(
-      "© kivunova 2025"
-    );
+    const footer = screen.getByTestId("forgot-password-footer");
+    expect(footer.textContent).toContain("© kivunova");
   });
 });

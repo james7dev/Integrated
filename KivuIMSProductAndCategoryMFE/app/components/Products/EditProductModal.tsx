@@ -27,7 +27,7 @@ import {
   UNIT_DISPLAY_LABELS,
   SELLING_MODE_DISPLAY_LABELS
 } from "./constants/displayLabels";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { SellingMode } from "./enums/sellingMode";
 import {
   getAllowedUnitsForSellingMode,
@@ -62,7 +62,7 @@ const EditProductModal: React.FC<EditProductModalProps> = ({
   const { mutateAsync: fetchSupplierList, isPending: supplierListPending } =
     useGetSupplierList();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   const categoryList = useSelector(

@@ -13,6 +13,7 @@ import {
   BRAND_COLOR,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
+import { useResponsive } from "../../common/responsive";
 import BrandButton from "../../common/BrandButton/BrandButton";
 
 export type SalesOrderListToolbarProps = {
@@ -33,10 +34,10 @@ const SalesOrderListToolbar: React.FC<SalesOrderListToolbarProps> = ({
   searchPlaceholder,
   onNewOrder,
   isNewOrderLoading = false,
-  children,
-  isMobile = false
+  children
 }) => {
   const { t } = useKivunovaTranslation();
+  const { isMobile, inputSize, titleVariant } = useResponsive();
 
   return (
     <Paper
@@ -76,7 +77,7 @@ const SalesOrderListToolbar: React.FC<SalesOrderListToolbarProps> = ({
               sx={{ color: BRAND_COLOR, fontSize: 22 }}
             />
           </Box>
-          <Typography variant="h5" fontWeight="700" color="text.primary">
+          <Typography variant={titleVariant} fontWeight="700" color="text.primary">
             {title ?? t("sales-orders", "Sales Orders")}
           </Typography>
         </Box>
@@ -104,7 +105,7 @@ const SalesOrderListToolbar: React.FC<SalesOrderListToolbarProps> = ({
         <Box sx={{ mt: 2 }}>
           <TextField
             fullWidth
-            size="small"
+            size={inputSize}
             placeholder={
               searchPlaceholder ??
               t(

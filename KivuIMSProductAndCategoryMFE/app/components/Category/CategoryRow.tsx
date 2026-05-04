@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import {
-  TableRow,
+import { TableRow,
   TableCell,
   IconButton,
   Box,
@@ -9,15 +8,15 @@ import {
   TableBody,
   Collapse,
   useTheme,
-  useMediaQuery,
+  ,
   Chip,
   Menu,
   MenuItem,
   ListItemIcon,
   ListItemText,
   Checkbox,
-  Tooltip
-} from "@mui/material";
+  Tooltip } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -56,7 +55,7 @@ const CategoryRow: React.FC<CategoryRowProps> = ({
 }) => {
   // ==================== HOOKS ====================
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   // ==================== STATE ====================

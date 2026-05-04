@@ -70,7 +70,7 @@ describe("AuthSidePanel", () => {
     renderWithRouter(<AuthSidePanel />);
     const footer = screen.getByTestId("auth-left-footer");
     expect(footer).toBeInTheDocument();
-    expect(footer.textContent).toBe("© kivunova 2025");
+    expect(footer.textContent).toContain("© kivunova");
   });
 
   it("matches snapshot", () => {

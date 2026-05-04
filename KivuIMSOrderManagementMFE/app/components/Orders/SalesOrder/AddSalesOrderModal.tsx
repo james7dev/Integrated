@@ -27,7 +27,7 @@ import {
   captureSentryException,
   SENTRY_LOG_LEVEL
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../store/store";
 import { useCreateOrder } from "../../../hooks/api/useSalesOrder";
@@ -65,7 +65,7 @@ const AddSalesOrderModal: React.FC<AddSalesOrderModalProps> = ({
   const listStores = useListStores();
   const getProfile = useGetProfile();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const userDetails = useSelector((state: RootState) => state.user.userDetails);
   const userRole = userDetails?.role ?? null;

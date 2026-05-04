@@ -18,7 +18,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { RecordPaymentInput } from "../Invoice/types/invoice";
 import { Invoice } from "../Invoice/types/invoice";
 import { useRecordPayment } from "../../hooks/api/useInvoice";
@@ -45,7 +45,7 @@ const CreateReceiptModal: React.FC<CreateReceiptModalProps> = ({
   const recordPayment = useRecordPayment();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   const schema = useMemo(

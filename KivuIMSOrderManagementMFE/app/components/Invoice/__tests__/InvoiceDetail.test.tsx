@@ -18,7 +18,16 @@ jest.mock("@kivunova/kivufrontendcommon", () => {
       t: (_key: string, fallback: string) => fallback
     }),
     fetchGraphQL: jest.fn(() => Promise.resolve({ data: {} })),
-    uploadFileGraphQL: jest.fn(() => Promise.resolve({ data: {} }))
+    uploadFileGraphQL: jest.fn(() => Promise.resolve({ data: {} })),
+    useResponsive: () => ({
+      isMobile: false,
+      spacing: { p: 3, gap: 2 },
+      titleVariant: "h4"
+    }),
+    PageActionBar: Object.assign(
+      ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+      { BackLink: ({ label, to }: { label: string, to: string }) => <a href={to}>{label}</a> }
+    )
   };
 });
 
@@ -195,10 +204,9 @@ describe("InvoiceDetail", () => {
   it("renders the back button and navigates to previous route on click", () => {
     renderComponent();
 
-    const back = screen.getByTestId("invoice-detail-back");
+    const back = screen.getByRole("link", { name: /Back/i });
     expect(back).toBeInTheDocument();
-    fireEvent.click(back);
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
+    expect(back).toHaveAttribute("href", "/portal/orders/invoices");
   });
 
   it("displays invoice info labels", () => {

@@ -32,7 +32,7 @@ import {
 } from "@kivunova/kivufrontendcommon";
 import { PurchaseOrder } from "../types/purchaseOrder";
 import AddPurchaseOrderModal from "./AddPurchaseOrderModal";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { getOrderStatusTextColor } from "../utils/orderUtils";
 import { useFormatCurrency } from "../../../hooks/useFormatCurrency";
 import { FALLBACK_CURRENCY_CODE } from "../../../constants/currency";
@@ -57,7 +57,7 @@ const PurchaseOrderList: React.FC = () => {
   const useGetPurchaseOrderListMutation = useGetPurchaseOrderList();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const [fetchDone, setFetchDone] = useState(false);
 

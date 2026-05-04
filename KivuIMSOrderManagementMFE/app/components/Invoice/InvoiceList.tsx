@@ -22,7 +22,7 @@ import { RootState } from "../../store/store";
 import { useListInvoicesByStore } from "../../hooks/api/useInvoice";
 import NoInvoiceFound from "./NoInvoiceFound";
 import InvoiceDetailModal from "./InvoiceDetailModal";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   useKivunovaTranslation
@@ -44,7 +44,7 @@ const InvoiceList: React.FC = () => {
   const listInvoicesByStore = useListInvoicesByStore();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   /** First list fetch only — avoids empty-state flash and matches SalesOrderList. */
   const [fetchDone, setFetchDone] = useState(false);

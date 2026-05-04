@@ -1,6 +1,5 @@
 import React from "react";
-import {
-  Box,
+import { Box,
   Card,
   CardContent,
   CircularProgress,
@@ -8,9 +7,9 @@ import {
   Link,
   Stack,
   Typography,
-  useMediaQuery,
-  useTheme
-} from "@mui/material";
+  ,
+  useTheme } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import { alpha, type Theme } from "@mui/material/styles";
 import AppleIcon from "@mui/icons-material/Apple";
 import PhoneIphoneIcon from "@mui/icons-material/PhoneIphone";

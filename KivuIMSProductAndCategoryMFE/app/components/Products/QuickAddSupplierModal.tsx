@@ -14,7 +14,7 @@ import {
 import { LoadingButton } from "@mui/lab";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
@@ -53,7 +53,7 @@ const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 }) => {
   const { t } = useKivunovaTranslation();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const createSupplier = useCreateSupplier();
   const [submitApiError, setSubmitApiError] = useState<string | null>(null);
 

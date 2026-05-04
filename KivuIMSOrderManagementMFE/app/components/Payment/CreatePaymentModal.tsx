@@ -19,7 +19,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { PaymentFormData } from "./types/payment";
 import { PaymentMethod, PaymentMethodLabels } from "./enums/paymentMethod";
 import { useRecordPayment } from "../../hooks/api/useInvoice";
@@ -44,7 +44,7 @@ const CreatePaymentModal: React.FC<CreatePaymentModalProps> = ({
   const createPayment = useRecordPayment();
   const reportError = useReportErrorToSentry();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
 
   // Create schema inside component to access invoice prop and translations

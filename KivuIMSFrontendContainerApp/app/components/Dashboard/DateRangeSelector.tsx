@@ -1,13 +1,12 @@
 import React, { FC, useEffect, useState } from "react";
-import {
-  Box,
+import { Box,
   Button,
   Popover,
   Stack,
   Divider,
   useTheme,
-  useMediaQuery
-} from "@mui/material";
+ } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import { DateRange, Range, RangeKeyDict } from "react-date-range";
 import {
   subDays,

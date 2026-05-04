@@ -23,7 +23,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 
 // Type definitions
 export type ExportFormat = "csv" | "xlsx" | "pdf" | "json";
@@ -61,7 +61,7 @@ const ExportData = <T extends Record<string, any>>({
 }: ExportDataProps<T>) => {
   const { t } = useKivunovaTranslation();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const displayTitle = title ?? t("export-data-title", "Export Data");
   const displayButtonText = buttonText ?? t("export-data-button", "Export");
 

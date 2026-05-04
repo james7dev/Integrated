@@ -7,7 +7,7 @@ import { useParams } from "react-router-dom";
 import { useGetEmployeeDetail } from "../../hooks/api/useEmployee";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   BRAND_COLOR,
   BRAND_HOVER,
@@ -26,7 +26,7 @@ const EmployeeDetailPage: React.FC = () => {
   );
 
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const getEmployeeDetailMutation = useGetEmployeeDetail();
   const { t } = useKivunovaTranslation();
 

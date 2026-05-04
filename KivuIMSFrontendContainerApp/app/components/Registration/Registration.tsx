@@ -32,6 +32,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks/reduxHooks";
 import { setFormData } from "../../store/slices/registrationSlice";
 import AuthSidePanel from "../common/AuthSidePanel/AuthSidePanel";
 import { linkButtonSx } from "../common/constants/buttonStyles";
+import { copyrightText } from "../common/responsive";
 import RenderRegistrationIcon from "./RenderRegistrationIcon";
 import AppButton from "../common/AppButton";
 import {
@@ -497,7 +498,7 @@ const Registration: React.FC = () => {
                 textAlign="center"
                 data-testid="login-left-footer"
               >
-                © kivunova 2025
+                {copyrightText("kivunova", 2024)}
               </Typography>
             </Box>
           </Box>

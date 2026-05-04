@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import {
-  Box,
+import { Box,
   Button,
   Card,
   CardContent,
@@ -17,14 +16,14 @@ import {
   TableHead,
   TableRow,
   Typography,
-  useMediaQuery,
+  ,
   useTheme,
   Breadcrumbs,
   Link,
   CircularProgress,
   Alert,
-  Divider
-} from "@mui/material";
+  Divider } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import HomeIcon from "@mui/icons-material/Home";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -68,7 +67,7 @@ const ViewSubcategoryDetail: React.FC<ViewSubcategoryDetailProps> = ({
   onDelete
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const { setAlert } = useContext(AlertBannerContext);
   const [openAddNestedSubcategoryModal, setOpenAddNestedSubcategoryModal] =

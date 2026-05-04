@@ -2,14 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useKivunovaTranslation } from "@kivunova/kivufrontendcommon";
 import { useDispatch } from "react-redux";
 import { useGetProfile } from "../../hooks/api/useProfile";
-import {
-  Box,
+import { Box,
   Tab,
   Tabs,
   Typography,
-  useMediaQuery,
-  useTheme
-} from "@mui/material";
+  ,
+  useTheme } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import { setProfileData } from "../../store/slices/profileSlice";
 import { BRAND_COLOR, BRAND_HOVER } from "@kivunova/kivufrontendcommon";
 import ProfileSkeleton from "../Profile/ProfileSkeleton";
@@ -20,7 +19,7 @@ const CompanyProfile = () => {
   const dispatch = useDispatch();
   const [tab, setTab] = useState(0);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const getProfileMutation = useGetProfile();
   const isPending = getProfileMutation.isPending;

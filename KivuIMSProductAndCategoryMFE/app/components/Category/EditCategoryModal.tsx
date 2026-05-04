@@ -20,7 +20,7 @@ import {
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
 import { Category, CategoryFormData } from "./types/categoryTypes";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 
 const getSchema = (t: (key: string, fallback: string) => string) =>
   Yup.object().shape({
@@ -45,7 +45,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({
   onSuccess
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const updateCategory = useUpdateCategory();
   const { t } = useKivunovaTranslation();
 

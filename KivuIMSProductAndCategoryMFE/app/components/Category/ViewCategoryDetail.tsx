@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  Box,
+import { Box,
   Button,
   Card,
   CardContent,
@@ -16,11 +15,11 @@ import {
   TableHead,
   TableRow,
   Typography,
-  useMediaQuery,
+  ,
   useTheme,
   CircularProgress,
-  Alert
-} from "@mui/material";
+  Alert } from "@mui/material";
+import { useResponsive } from "@/components/common/responsive";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
@@ -61,7 +60,7 @@ const ViewCategoryDetail: React.FC<ViewCategoryDetailProps> = ({
 }) => {
   // ==================== HOOKS ====================
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { categoryList } = useSelector((state: RootState) => state.categories);
   const { t } = useKivunovaTranslation();
 

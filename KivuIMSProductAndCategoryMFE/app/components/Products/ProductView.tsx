@@ -19,7 +19,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import {
   useGetProductDetail,
   useHasActiveProductItems
@@ -42,7 +42,7 @@ const ProductView: React.FC = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [tab, setTab] = useState(0);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   useEffect(() => {
     (async () => {

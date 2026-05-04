@@ -7,14 +7,14 @@ import { useGetProfile } from "../../hooks/api/useProfile";
 import { setProfileData } from "../../store/slices/profileSlice";
 import { useKivunovaTranslation } from "@kivunova/kivufrontendcommon";
 import { ProfileTabsConfig } from "./constants/ProfileTabConfig";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 
 const UserProfile = () => {
   const { t } = useKivunovaTranslation();
   const dispatch = useDispatch();
   const [tab, setTab] = useState(0);
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
 
   const getProfileMutation = useGetProfile();
   const isPending = getProfileMutation.isPending;

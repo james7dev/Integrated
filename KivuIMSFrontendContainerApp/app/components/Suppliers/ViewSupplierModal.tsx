@@ -19,7 +19,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { useDeleteSupplier } from "../../hooks/api/useSupplier";
 import { LoadingButton } from "@mui/lab";
 
@@ -37,7 +37,7 @@ const ViewSupplierModal: React.FC<ViewSupplierModalProps> = ({
   onDelete
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const deleteSupplier = useDeleteSupplier();
   const { t } = useKivunovaTranslation();
 

@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import { BRAND_COLOR } from "@kivunova/kivufrontendcommon";
+import { useResponsive } from "../responsive";
 
 export type ListPageToolbarProps = {
   title: string;
@@ -48,9 +49,9 @@ const ListPageToolbar: React.FC<ListPageToolbarProps> = ({
   onSearchChange,
   searchPlaceholder,
   children,
-  isMobile = false,
   separateSearchCard = false
 }) => {
+  const { isMobile, inputSize, titleVariant } = useResponsive();
   const headerBlock = (
     <Box
       display="flex"
@@ -73,7 +74,7 @@ const ListPageToolbar: React.FC<ListPageToolbarProps> = ({
         >
           {icon}
         </Box>
-        <Typography variant="h5" fontWeight="700" color="text.primary">
+        <Typography variant={titleVariant} fontWeight="700" color="text.primary">
           {title}
         </Typography>
       </Box>
@@ -96,7 +97,7 @@ const ListPageToolbar: React.FC<ListPageToolbarProps> = ({
     <Box sx={separateSearchCard ? {} : { mt: 2 }}>
       <TextField
         fullWidth
-        size="small"
+        size={inputSize}
         placeholder={searchPlaceholder}
         value={searchValue}
         onChange={(e) => onSearchChange(e.target.value)}

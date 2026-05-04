@@ -15,6 +15,7 @@ import { RootState } from "../../store/store";
 import { useKivunovaTranslation } from "@kivunova/kivufrontendcommon";
 import ProfileEditForm from "./ProfileEditForm";
 import AppButton from "../common/AppButton";
+import { formatEnumLabel } from "../common/responsive";
 import { EditOutlined, LogoutOutlined } from "@mui/icons-material";
 import useLogout from "../../hooks/api/useLogout";
 import { AlertBannerContext } from "@kivunova/kivufrontendcommon";
@@ -102,7 +103,7 @@ const ProfileView: React.FC = () => {
                   {`${profileData.firstName ?? ""} ${profileData.lastName ?? ""}`}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {profileData.role ||
+                  {formatEnumLabel(profileData.role) ||
                     t("profile-role-placeholder", "No role assigned")}
                 </Typography>
               </Box>
@@ -159,7 +160,7 @@ const ProfileView: React.FC = () => {
             {renderField("last-name", profileData.lastName)}
             {renderField("email", profileData.email)}
             {renderField("phone", phoneDisplay)}
-            {renderField("account-status", profileData.accountStatus)}
+            {renderField("account-status", formatEnumLabel(profileData.accountStatus))}
           </Box>
         </CardContent>
       </Card>

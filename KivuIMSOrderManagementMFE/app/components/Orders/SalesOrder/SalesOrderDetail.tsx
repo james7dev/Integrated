@@ -43,6 +43,7 @@ import {
   localizedPath,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
+import { useResponsive, PageActionBar } from "../../common/responsive";
 import NoSalesOrderDetailFound from "./NoSalesOrderDetailFound";
 import CommonLoader from "../../common/CommonLoader/CommonLoader";
 import OpaqueIdOrText from "../../common/OpaqueIdOrText";
@@ -100,6 +101,7 @@ const SalesOrderDetail: React.FC = () => {
   const updateSalesOrderStatus = useUpdateSalesOrderStatus();
   const getInvoiceByOrder = useGetInvoiceByOrder();
   const listReceiptsByOrder = useListReceiptsByOrder();
+  const { spacing, titleVariant } = useResponsive();
 
   const [openDelete, setOpenDelete] = React.useState(false);
   const [openEdit, setOpenEdit] = React.useState(false);
@@ -215,7 +217,7 @@ const SalesOrderDetail: React.FC = () => {
   );
 
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 } }} data-testid="sales-order-detail">
+    <Box sx={{ p: spacing.p }} data-testid="sales-order-detail">
       {/* Header */}
       <Box
         sx={{
@@ -223,62 +225,12 @@ const SalesOrderDetail: React.FC = () => {
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          gap: { xs: 1, sm: 1.25 }
+          gap: 1.25
         }}
       >
-        <MuiLink
-          component={RouterLink}
-          to={salesListPath}
-          underline="hover"
-          variant="body2"
-          aria-label={t("back-to-sales-orders", "Back to Sales Orders")}
-          sx={{
-            display: { xs: "inline-flex", md: "none" },
-            alignSelf: "flex-start",
-            alignItems: "center",
-            gap: 0.35,
-            py: 0,
-            mr: "auto",
-            color: BRAND_COLOR,
-            fontWeight: 500,
-            fontSize: "0.8125rem",
-            lineHeight: 1.2,
-            textDecoration: "none",
-            opacity: 0.92,
-            transition: "opacity 0.15s ease, color 0.15s ease",
-            "&:hover": {
-              color: BRAND_HOVER,
-              opacity: 1
-            }
-          }}
-        >
-          <ArrowBackIcon sx={{ fontSize: 16, flexShrink: 0 }} />
-          {t("back", "Back")}
-        </MuiLink>
+        <PageActionBar.BackLink to={salesListPath} label={t("back", "Back")} />
 
-        <Box
-          sx={{
-            display: { xs: "grid", md: "flex" },
-            gridTemplateColumns: "minmax(0, 1fr)",
-            minWidth: 0,
-            width: { xs: "100%", md: "100%" },
-            maxWidth: {
-              xs: "min(100%, 280px)",
-              sm: "min(100%, 280px)",
-              md: "none"
-            },
-            mx: { xs: "auto", md: 0 },
-            gap: { xs: 1, sm: 1.25, md: 2 },
-            justifyContent: { md: "flex-end" },
-            alignItems: { md: "center" },
-            flexWrap: { md: "wrap" },
-            justifyItems: "stretch",
-            "& > *": {
-              width: { xs: "100%", md: "auto" },
-              minHeight: { xs: 36, md: "auto" }
-            }
-          }}
-        >
+        <PageActionBar>
           {payable && (
             <BrandButton
               size="small"
@@ -312,8 +264,6 @@ const SalesOrderDetail: React.FC = () => {
             </BrandButton>
           )}
 
-          {/* Edit order button — always visible; modal handles the read-only guard */}
-          {/* Edit order button — only visible when order is still editable */}
           {isOrderEditable(orderDetail.status) && (
             <BrandButton
               size="small"
@@ -342,7 +292,7 @@ const SalesOrderDetail: React.FC = () => {
             label={t("print-order", "Print Order")}
             data-testid="sales-order-btn-print-order"
           />
-        </Box>
+        </PageActionBar>
       </Box>
 
       {/* Printable Content */}
@@ -368,7 +318,7 @@ const SalesOrderDetail: React.FC = () => {
         />
 
         {/* Order Info */}
-        <Paper sx={{ p: 3, mb: 3 }}>
+        <Paper sx={{ p: spacing.p, mb: 3 }}>
           <Box
             display="flex"
             justifyContent="space-between"
@@ -376,7 +326,7 @@ const SalesOrderDetail: React.FC = () => {
             mb={2}
           >
             <Typography
-              variant="h4"
+              variant={titleVariant}
               fontWeight="bold"
               data-testid="sales-order-detail-order-number"
             >
@@ -536,7 +486,7 @@ const SalesOrderDetail: React.FC = () => {
         </Paper>
 
         {/* Order Items */}
-        <Paper sx={{ p: 3, mb: 3 }}>
+        <Paper sx={{ p: spacing.p, mb: 3 }}>
           <Typography variant="h6" fontWeight="bold" mb={2}>
             {t("order-items", "Order Items")}
           </Typography>
@@ -672,30 +622,19 @@ const SalesOrderDetail: React.FC = () => {
       {(canCancelOrder(orderDetail.status) ||
         canConfirmOrder(orderDetail) ||
         canCompleteOrder(orderDetail.status)) && (
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: 2,
-            mt: 3,
-            pt: 3,
-            borderTop: 1,
-            borderColor: "divider"
-          }}
-        >
-          {canCancelOrder(orderDetail.status) && (
+        <PageActionBar modalFooter sx={{ borderTop: 1, borderColor: "divider" }}>
+          {canCompleteOrder(orderDetail.status) && (
             <BrandButton
-              variant="error"
-              data-testid="sales-order-btn-cancel-order"
+              data-testid="sales-order-btn-complete-order"
               onClick={async () => {
                 try {
-                  await cancelOrder.mutateAsync({
+                  await completeOrder.mutateAsync({
                     orderId: orderDetail.orderId
                   });
                   await refetchOrder();
                 } catch (err) {
                   reportError(
-                    "Failed to cancel sales order from detail page",
+                    "Failed to complete sales order from detail page",
                     err,
                     {
                       component: "SalesOrderDetail",
@@ -704,11 +643,11 @@ const SalesOrderDetail: React.FC = () => {
                   );
                 }
               }}
-              disabled={cancelOrder.isPending}
+              disabled={completeOrder.isPending}
             >
-              {cancelOrder.isPending
-                ? t("cancelling", "Cancelling…")
-                : t("cancel-order", "Cancel Order")}
+              {completeOrder.isPending
+                ? t("completing", "Completing…")
+                : t("complete-order", "Complete Order")}
             </BrandButton>
           )}
           {canConfirmOrder(orderDetail) && (
@@ -743,18 +682,19 @@ const SalesOrderDetail: React.FC = () => {
                 : t("confirm-order", "Confirm Order")}
             </BrandButton>
           )}
-          {canCompleteOrder(orderDetail.status) && (
+          {canCancelOrder(orderDetail.status) && (
             <BrandButton
-              data-testid="sales-order-btn-complete-order"
+              variant="error"
+              data-testid="sales-order-btn-cancel-order"
               onClick={async () => {
                 try {
-                  await completeOrder.mutateAsync({
+                  await cancelOrder.mutateAsync({
                     orderId: orderDetail.orderId
                   });
                   await refetchOrder();
                 } catch (err) {
                   reportError(
-                    "Failed to complete sales order from detail page",
+                    "Failed to cancel sales order from detail page",
                     err,
                     {
                       component: "SalesOrderDetail",
@@ -763,14 +703,14 @@ const SalesOrderDetail: React.FC = () => {
                   );
                 }
               }}
-              disabled={completeOrder.isPending}
+              disabled={cancelOrder.isPending}
             >
-              {completeOrder.isPending
-                ? t("completing", "Completing…")
-                : t("complete-order", "Complete Order")}
+              {cancelOrder.isPending
+                ? t("cancelling", "Cancelling…")
+                : t("cancel-order", "Cancel Order")}
             </BrandButton>
           )}
-        </Box>
+        </PageActionBar>
       )}
 
       <AddOrderItemModal

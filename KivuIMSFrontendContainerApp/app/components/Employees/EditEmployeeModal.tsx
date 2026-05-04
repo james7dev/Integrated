@@ -16,7 +16,7 @@ import CameraAltIcon from "@mui/icons-material/CameraAlt";
 import { useForm, Controller, SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { BRAND_COLOR, BRAND_HOVER } from "@kivunova/kivufrontendcommon";
 import { useUpdateEmployee } from "../../hooks/api/useEmployee";
 import { useUploadProfileImage } from "../../hooks/api/useProfile";
@@ -56,7 +56,7 @@ const UpdateEmployeeModal: React.FC<UpdateEmployeeModalProps> = ({
   const updateEmployee = useUpdateEmployee();
   const uploadProfileImage = useUploadProfileImage();
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { language, defaultLang } = useContext(KivuI18nContext) || {};

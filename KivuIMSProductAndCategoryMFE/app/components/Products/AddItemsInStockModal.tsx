@@ -23,7 +23,7 @@ import {
   BRAND_HOVER,
   useKivunovaTranslation
 } from "@kivunova/kivufrontendcommon";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useResponsive } from "@/components/common/responsive";
 import { SellingMode } from "./enums/sellingMode";
 import { Unit } from "./enums/unit";
 
@@ -141,7 +141,7 @@ const AddItemsInStockModal: React.FC<AddItemsInStockModalProps> = ({
   isLoading = false
 }) => {
   const theme = useTheme();
-  const matchMD = useMediaQuery(theme.breakpoints.down("md"));
+  const { isMobile: matchMD } = useResponsive();
   const { t } = useKivunovaTranslation();
   const [batchResult, setBatchResult] = useState<AddItemsInStockResult | null>(
     null
